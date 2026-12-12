@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Crown, ImageIcon, Leaf, Menu, Moon, Search, Shield, Sun, X } from "lucide-react";
+import { Crown, ImageIcon, Menu, Moon, Search, Shield, Snowflake, Sun, X } from "lucide-react";
 import { useNewsState } from "@/app/_components/NewsNotifier";
 import {
   SignInButton,
@@ -26,7 +26,7 @@ import {
 /** The button shows the theme it will switch *to*, so the icon is the destination. */
 const THEME_ICON: Record<Theme, typeof Sun> = {
   light: Sun,
-  autumn: Leaf,
+  christmas: Snowflake,
   dark: Moon,
 };
 
@@ -435,7 +435,7 @@ export function MangaTopNav({
             </span>
             {typeof premiumDaysLeft === "number" ? (
               <span
-                className="autumn-fill rounded-full px-2.5 py-1"
+                className="christmas-fill rounded-full px-2.5 py-1"
                 style={{
                   fontSize: 11,
                   fontWeight: 700,

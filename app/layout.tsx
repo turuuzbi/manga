@@ -13,10 +13,10 @@ import { NewsNotifier } from "@/app/_components/NewsNotifier";
 import "./globals.css";
 
 /**
- * Display face for the autumn theme's headings (see app/themes/autumn.css).
+ * Display face for the christmas theme's headings (see app/themes/christmas.css).
  * `cyrillic` and `cyrillic-ext` are what carry Mongolian Ө/ө/Ү/ү. `preload` is
  * off so no theme pays for it up front: the browser fetches a file only when an
- * autumn heading actually draws a glyph from it.
+ * christmas heading actually draws a glyph from it.
  */
 const display = Cormorant_Garamond({
   subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
@@ -53,7 +53,7 @@ export default function RootLayout({
           {/* Runs before paint so the saved theme is on <html> for the first
               frame — otherwise the page flashes light before hydration. The
               theme list comes from lib/theme so it cannot drift from the
-              header's cycle order. The seasonal rule (isAutumnEnabled in
+              header's cycle order. The seasonal rule (isChristmasEnabled in
               lib/theme) is repeated here from the same config, because the
               date has to be read in the browser: this layout is static. The
               reader's applied background (cached by lib/news-client) goes on
@@ -65,17 +65,17 @@ export default function RootLayout({
                   var themes = ${JSON.stringify(THEMES)};
                   var season = ${JSON.stringify(SEASONAL_CONFIG)};
                   var month = new Date(Date.now() + season.offsetHours * 36e5).getUTCMonth();
-                  var autumn =
-                    season.setting === "autumn" ||
+                  var christmas =
+                    season.setting === "christmas" ||
                     (season.setting === "auto" && season.months.indexOf(month) !== -1);
                   var saved = null;
                   try { saved = window.localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)}); } catch (error) {}
                   var theme =
-                    themes.indexOf(saved) === -1 || (saved === "autumn" && !autumn)
-                      ? (autumn ? "autumn" : ${JSON.stringify(DEFAULT_THEME)})
+                    themes.indexOf(saved) === -1 || (saved === "christmas" && !christmas)
+                      ? (christmas ? "christmas" : ${JSON.stringify(DEFAULT_THEME)})
                       : saved;
                   document.documentElement.dataset.theme = theme;
-                  if (autumn) document.documentElement.dataset.season = "autumn";
+                  if (christmas) document.documentElement.dataset.season = "christmas";
                   var bg = window.localStorage.getItem(${JSON.stringify(USER_BG_STORAGE_KEY)});
                   if (bg && /^https:\\/\\//.test(bg)) {
                     document.documentElement.style.setProperty(

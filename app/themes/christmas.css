@@ -1,0 +1,462 @@
+/* ─── Christmas ───────────────────────────────────────────────────────────────
+   The seasonal skin. Everything that makes the site "christmas" lives in this one
+   file and is gated on html[data-theme="christmas"] (or the dark theme while the
+   season is on) — delete the import in globals.css and the theme is gone.
+   Whether a visitor gets it (season window, NEXT_PUBLIC_SEASONAL_THEME) is
+   decided in lib/theme.ts; this file only paints.
+
+   Same design as the skin it replaced — the gold border, the sun-and-crescent
+   bands, cream paper, translucent cards with a gold edge — recoloured to
+   berry red and holly green. Palette is sampled from
+   public/themes/christmas/frame.png. Where a spec colour fails WCAG AA as
+   *text* on cream, a darker sibling is used for text and the spec colour stays
+   on lines, fills and borders:
+
+     gold       #D9A54A  2.1:1 on cream  → lines, borders, ornaments only
+     gold-text  #7C5710  6.1:1           → eyebrows, icons, gold text
+     text       #2F2A27  13.3:1
+     muted      #5B5047  7.3:1 on cream, 6.8:1 on the parchment boxes
+     berry-deep #9B1C2C  7.6:1           → accents and links on cream
+     holly      #2F6B4F  5.9:1           → green accents on cream
+     white on berry fills #B3263A 6.5:1, never below 4.9:1 across the gradient
+   Text sizes below 24px (18.66px bold) need 4.5:1; every pair above clears it
+   on cream (#FBF7EF) and parchment (#F6EEE2).
+   ──────────────────────────────────────────────────────────────────────────── */
+
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) {
+  --christmas-cream: #fbf7ef;
+  --christmas-parchment: #f6eee2;
+  /* The frame image's own paper — slightly whiter than the page cream. */
+  --christmas-paper: #fdfaf2;
+  --christmas-card: rgba(255, 253, 249, 0.86);
+  --christmas-card-solid: #fffdf9;
+  --christmas-gold: #d9a54a;
+  --christmas-gold-text: #7c5710;
+  --christmas-berry: #c9404f;
+  --christmas-blush: #f4d0cb;
+  --christmas-berry-deep: #9b1c2c;
+  --christmas-holly: #2f6b4f;
+  --christmas-text: #2f2a27;
+  --christmas-muted: #5b5047;
+  --christmas-line: rgba(217, 165, 74, 0.5);
+  --christmas-line-strong: rgba(217, 165, 74, 0.85);
+  --christmas-shadow: rgba(110, 50, 55, 0.2);
+  --christmas-shadow-strong: rgba(90, 30, 40, 0.32);
+
+  /* Filled controls: berry-to-deep-red with white text (7:1 and up). */
+  --christmas-fill: linear-gradient(
+    135deg,
+    #c9404f 0%,
+    #b3263a 55%,
+    #8f1d2e 100%
+  );
+  --christmas-on-fill: #ffffff;
+
+  --background: var(--christmas-cream);
+  --foreground: var(--christmas-text);
+  --manga-bg: var(--christmas-cream);
+  --manga-paper: var(--christmas-card-solid);
+  --manga-paper-2: var(--christmas-parchment);
+  --manga-paper-3: var(--christmas-parchment);
+  --manga-border: var(--christmas-gold);
+  --manga-text: var(--christmas-text);
+  --manga-muted: var(--christmas-muted);
+  --manga-muted-2: var(--christmas-muted);
+  --manga-accent: var(--christmas-berry-deep);
+  --manga-gold: var(--christmas-gold);
+  --manga-shadow: var(--christmas-shadow);
+  --manga-nav-bg: rgba(251, 247, 239, 0.92);
+  --manga-grid: rgba(47, 42, 39, 0.04);
+  --manga-radial-a: rgba(255, 253, 249, 0.94);
+  --manga-radial-b: rgba(246, 238, 226, 0.45);
+  --manga-brand-a: var(--christmas-blush);
+  --manga-brand-b: var(--christmas-berry);
+  --manga-brand-c: var(--christmas-parchment);
+  --manga-highlight: var(--christmas-blush);
+  --manga-highlight-text: var(--christmas-text);
+  --manga-accent-shadow: var(--christmas-berry-deep);
+  --manga-hero-overlay: rgba(30, 28, 24, 0.88);
+  --manga-hero-overlay-soft: rgba(255, 249, 240, 0.22);
+  --manga-card-overlay: rgba(30, 28, 24, 0.8);
+  --skeleton-tone-1: #f1e6d6;
+  --skeleton-tone-2: #fffdf9;
+  --skeleton-strong-1: #ecd3cf;
+  --skeleton-strong-2: #f6eee2;
+  --skeleton-shimmer: rgba(255, 255, 255, 0.7);
+}
+
+/* The --home-* tokens every page's scoped styles read. `.yume-home` carries the
+   same names, so one block themes the landing page and the surface pages alike. */
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) :is(.yume-surface, .yume-home) {
+  --home-cream: var(--christmas-cream);
+  --home-blush: var(--christmas-parchment);
+  --home-rose: var(--christmas-berry);
+  --home-rose-deep: var(--christmas-berry-deep);
+  --home-gold: var(--christmas-gold-text);
+  --home-gold-soft: #f0d9a0;
+  --home-plum: var(--christmas-text);
+  --home-plum-soft: var(--christmas-muted);
+  --home-paper: var(--christmas-card-solid);
+  --home-paper-2: var(--christmas-parchment);
+  --home-line: var(--christmas-line);
+  --home-line-strong: var(--christmas-line-strong);
+  --home-shadow: var(--christmas-shadow);
+  --home-shadow-strong: var(--christmas-shadow-strong);
+  --home-overlay: linear-gradient(
+    to top,
+    rgba(30, 28, 24, 0.92) 4%,
+    rgba(30, 28, 24, 0.45) 38%,
+    transparent 72%
+  );
+  --home-on-dark-soft: rgba(255, 249, 240, 0.84);
+  --manga-accent: var(--christmas-berry-deep);
+  --manga-border: var(--christmas-line-strong);
+
+  --skeleton-tone-1: #f1e6d6;
+  --skeleton-tone-2: #fffdf9;
+  --skeleton-strong-1: #ecd3cf;
+  --skeleton-strong-2: #f6eee2;
+  --skeleton-shimmer: rgba(255, 255, 255, 0.7);
+
+  background-color: var(--christmas-cream);
+  /* Only a soft centre glow: the corner colour now comes from the frame art. */
+  background-image: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 253, 249, 0.7),
+    transparent 62%
+  );
+  /* Room for the sun band that closes the page on desktop, and the one baked
+     into the bottom of the phone background. */
+  padding-bottom: 76px;
+}
+
+/* The news pop-up reads its own --ynp-* copy of the tokens. */
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) .ynp-overlay {
+  --ynp-paper: var(--christmas-card-solid);
+  --ynp-paper-2: var(--christmas-parchment);
+  --ynp-plum: var(--christmas-text);
+  --ynp-plum-soft: var(--christmas-muted);
+  --ynp-rose: var(--christmas-berry);
+  --ynp-rose-deep: var(--christmas-berry-deep);
+  --ynp-gold: var(--christmas-gold-text);
+  --ynp-line: var(--christmas-line);
+  --ynp-line-strong: var(--christmas-line-strong);
+}
+
+/* ─── Frame ──────────────────────────────────────────────────────────────────
+   Rendered by <ChristmasFrame/> (via CelestialFrame on most pages). Hidden outside
+   christmas, and hidden when the reader has applied their own profile background —
+   that choice wins.
+
+   Phones: the supplied frame, scaled to the screen's width. A plain
+   `background-size: cover` crops the side rails and the left/right berrys off
+   any phone taller than the art's 0.6 aspect (nearly all of them), so the top
+   half and bottom half of the image are pinned to their own edges instead; on a
+   screen that matches the art the two halves meet exactly like `cover` would.
+
+   Desktop: the art is never stretched. The berry corners and the sun band are
+   cut out as transparent sprites (scripts/build-christmas-frame.mjs) over the
+   page's own cream, inside a thin gold rule. */
+.christmas-frame,
+.christmas-band {
+  display: none;
+}
+
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) .christmas-frame {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* Large-viewport height, so collapsing mobile toolbars never uncover a strip. */
+  height: 100vh;
+  height: 100lvh;
+  z-index: 0;
+  pointer-events: none;
+}
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"])[data-user-bg] .christmas-frame,
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"])[data-user-bg] .christmas-band {
+  display: none;
+}
+
+.christmas-frame > span {
+  position: absolute;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 768px) {
+  .christmas-frame .af-top,
+  .christmas-frame .af-bottom {
+    left: 0;
+    right: 0;
+    height: 50%;
+    background-color: var(--christmas-paper);
+    background-size: 100% auto;
+    background-image: image-set(
+      url("/themes/christmas/frame.avif") type("image/avif"),
+      url("/themes/christmas/frame.webp") type("image/webp"),
+      url("/themes/christmas/frame.png") type("image/png")
+    );
+  }
+  .christmas-frame .af-top {
+    top: 0;
+    background-position: center top;
+  }
+  .christmas-frame .af-bottom {
+    bottom: 0;
+    background-position: center bottom;
+  }
+  .christmas-frame .af-rule,
+  .christmas-frame .af-corner {
+    display: none;
+  }
+}
+
+@media (min-width: 769px) {
+  .christmas-frame .af-top,
+  .christmas-frame .af-bottom {
+    display: none;
+  }
+
+  .christmas-frame .af-rule {
+    inset: 14px;
+    border: 1px solid var(--christmas-line);
+    border-radius: 3px;
+  }
+
+  .christmas-frame .af-corner {
+    width: clamp(150px, 14vw, 230px);
+    background-size: 100% 100%;
+    opacity: 0.95;
+  }
+  .christmas-frame .af-tl {
+    /* Under the 64px sticky header, so its translucent bar never washes the art. */
+    top: 60px;
+    left: 0;
+    aspect-ratio: 270 / 300;
+    background-image: image-set(
+      url("/themes/christmas/corner-tl.avif") type("image/avif"),
+      url("/themes/christmas/corner-tl.webp") type("image/webp")
+    );
+  }
+  .christmas-frame .af-tr {
+    top: 60px;
+    right: 0;
+    aspect-ratio: 231 / 230;
+    background-image: image-set(
+      url("/themes/christmas/corner-tr.avif") type("image/avif"),
+      url("/themes/christmas/corner-tr.webp") type("image/webp")
+    );
+  }
+  .christmas-frame .af-bl {
+    bottom: 0;
+    left: 0;
+    aspect-ratio: 270 / 260;
+    background-image: image-set(
+      url("/themes/christmas/corner-bl.avif") type("image/avif"),
+      url("/themes/christmas/corner-bl.webp") type("image/webp")
+    );
+  }
+  .christmas-frame .af-br {
+    bottom: 0;
+    right: 0;
+    aspect-ratio: 251 / 300;
+    background-image: image-set(
+      url("/themes/christmas/corner-br.avif") type("image/avif"),
+      url("/themes/christmas/corner-br.webp") type("image/webp")
+    );
+  }
+
+  /* The sun band closes the page: anchored to the end of the document (the
+     parent surface is position: relative), not the viewport, so scrolling
+     content never slices it. */
+  html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) .christmas-band {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    width: min(340px, 60vw);
+    aspect-ratio: 508 / 112;
+    transform: translateX(-50%);
+    z-index: 0;
+    pointer-events: none;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    background-image: image-set(
+      url("/themes/christmas/band.avif") type("image/avif"),
+      url("/themes/christmas/band.webp") type("image/webp")
+    );
+  }
+}
+
+/* The gold SVG ornaments from CelestialFrame belong to light/dark; the frame art
+   carries its own corners and rules. */
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) .yume-frame {
+  display: none;
+}
+
+/* ─── Type ───────────────────────────────────────────────────────────────────
+   Cormorant Garamond via next/font (see app/layout.tsx), with the Cyrillic
+   subsets that carry Mongolian Ө/ө/Ү/ү — verified present in the font's cmap.
+   Body copy stays in the site's own sans. */
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) :is(h1, h2, h3, h4) {
+  font-family:
+    var(--font-display), "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  color: var(--christmas-text);
+}
+
+/* ─── Cards and panels ───────────────────────────────────────────────────────
+   Translucent cream, a 1px gold edge, a soft warm shadow. Rounded corners are
+   already set by each component. */
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"])
+  :is(
+    .yume-detail .yd-panel,
+    .yume-detail .yd-chapter,
+    .yume-detail .yd-comment,
+    .yume-library .yl-empty,
+    .yume-updates .yu-empty,
+    .yume-news .yn-item,
+    .yume-profile .yp-card
+  ) {
+  background: var(--christmas-card);
+  border: 1px solid var(--christmas-line-strong);
+  box-shadow: 0 14px 34px -22px var(--christmas-shadow-strong);
+}
+
+/* ─── Buttons ────────────────────────────────────────────────────────────────
+   Primary: berry-red fill, white text. Secondary: the existing paper
+   buttons keep their gold outline (--manga-border / --home-line-strong).
+   The list is every control that used to be rose fill + white text. */
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"])
+  :is(
+    .yu-btn-ink,
+    .yume-detail .yd-btn,
+    .yume-detail .yd-poster-check,
+    .yume-detail .yd-sort-btn.active,
+    .yume-detail .yd-avatar,
+    .yume-profile .yp-active,
+    .yume-profile .yp-btn-primary,
+    .yume-profile .yp-empty-icon,
+    .yume-schedule .ys-today,
+    .yume-ranked .yume-rank,
+    .yume-status.is-catching-up,
+    .yume-pill.active
+  ) {
+  background: var(--christmas-fill);
+  color: var(--christmas-on-fill);
+  border-color: var(--christmas-line-strong);
+  text-shadow: none;
+}
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) .yume-profile .yp-btn-primary:hover:not(:disabled) {
+  color: var(--christmas-on-fill);
+}
+/* Inline-styled controls that cannot be reached by a class rule. */
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) .christmas-fill {
+  background: var(--christmas-fill) !important;
+  color: var(--christmas-on-fill) !important;
+}
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) .yu-btn-ink {
+  border-color: var(--christmas-line-strong);
+}
+
+/* ─── Small touches ──────────────────────────────────────────────────────────
+   A sparkle marks the active filter and sort; the crescent rides the hover. */
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) :is(.yume-pill.active, .yume-detail .yd-sort-btn.active)::before {
+  content: "✦";
+  margin-right: 6px;
+  font-size: 0.85em;
+  line-height: 1;
+}
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) .yume-card:hover .yume-card-title::after,
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) .yume-detail .yd-chapter:hover .yd-chapter-title::after {
+  content: " ☾";
+  color: var(--christmas-gold-text);
+}
+
+/* Keyboard focus stays visible on cream. */
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) :is(a, button, input, textarea, select):focus-visible {
+  outline: 2px solid var(--christmas-berry-deep);
+  outline-offset: 2px;
+}
+
+/* Photo-backed text: the hero eyebrow sits on artwork, so it gets a shadow the
+   way the title already does. */
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) .yume-detail .yd-hero-eyebrow {
+  color: #f6dfa8;
+  text-shadow: 0 1px 10px rgba(20, 14, 12, 0.75);
+}
+
+/* The unread МЭДЭЭ badge was white on a pink gradient (3.9:1); now white on berry. */
+html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) .yume-unread {
+  background: var(--christmas-fill);
+  color: var(--christmas-on-fill);
+  border-color: var(--christmas-card-solid);
+  box-shadow: 0 4px 10px -3px rgba(90, 20, 30, 0.55);
+}
+
+/* ─── Christmas after dark ──────────────────────────────────────────────────────
+   The same design in deep evergreen. Used when a reader picks the night theme while
+   the season is on (html[data-season] is set by the pre-paint script in the root
+   layout); outside the season, dark is the original plum dark. Gold and berry
+   carry over; only the paper and the text flip.
+
+     text   #F6EFE3  on #14231D  14.3:1      muted  #B9CBBF  9.6:1
+     gold-text #E9C978  10.2:1   berry-deep #F3A0A6  8.1:1
+     white on the berry fills is unchanged (4.9:1 and up) */
+html[data-theme="dark"][data-season="christmas"] {
+  --christmas-cream: #14231d;
+  --christmas-parchment: #1b2e26;
+  --christmas-paper: #121f19;
+  --christmas-card: rgba(28, 46, 38, 0.86);
+  --christmas-card-solid: #1c2e26;
+  --christmas-gold-text: #e9c978;
+  --christmas-berry-deep: #f3a0a6;
+  --christmas-holly: #8fd0a9;
+  --christmas-text: #f6efe3;
+  --christmas-muted: #b9cbbf;
+  --christmas-line: rgba(217, 165, 74, 0.38);
+  --christmas-line-strong: rgba(217, 165, 74, 0.7);
+  --christmas-shadow: rgba(0, 0, 0, 0.4);
+  --christmas-shadow-strong: rgba(0, 0, 0, 0.55);
+
+  --manga-nav-bg: rgba(20, 35, 29, 0.92);
+  --manga-grid: rgba(246, 239, 227, 0.04);
+  --manga-radial-a: rgba(40, 70, 56, 0.4);
+  --manga-radial-b: rgba(20, 35, 29, 0.45);
+  --manga-hero-overlay: rgba(6, 14, 10, 0.9);
+  --manga-card-overlay: rgba(6, 14, 10, 0.85);
+  --skeleton-tone-1: rgba(217, 165, 74, 0.12);
+  --skeleton-tone-2: rgba(255, 255, 255, 0.03);
+  --skeleton-strong-1: rgba(201, 64, 79, 0.22);
+  --skeleton-strong-2: rgba(255, 255, 255, 0.06);
+  --skeleton-shimmer: rgba(255, 255, 255, 0.12);
+}
+html[data-theme="dark"][data-season="christmas"] :is(.yume-surface, .yume-home) {
+  background-image: radial-gradient(
+    circle at 50% 42%,
+    rgba(40, 70, 56, 0.55),
+    transparent 62%
+  );
+  --skeleton-tone-1: rgba(217, 165, 74, 0.12);
+  --skeleton-tone-2: rgba(255, 255, 255, 0.03);
+  --skeleton-strong-1: rgba(201, 64, 79, 0.22);
+  --skeleton-strong-2: rgba(255, 255, 255, 0.06);
+  --skeleton-shimmer: rgba(255, 255, 255, 0.12);
+}
+/* Transparent art over the dark paper — same frame, no cream rectangles. */
+@media (max-width: 768px) {
+  html[data-theme="dark"][data-season="christmas"] :is(.christmas-frame .af-top, .christmas-frame .af-bottom) {
+    background-image: image-set(
+      url("/themes/christmas/frame-art.avif") type("image/avif"),
+      url("/themes/christmas/frame-art.webp") type("image/webp")
+    );
+  }
+}
+html[data-theme="dark"][data-season="christmas"] .christmas-frame .af-corner,
+html[data-theme="dark"][data-season="christmas"] .christmas-band {
+  filter: saturate(1.15) brightness(1.8);
+}
+html[data-theme="dark"][data-season="christmas"] .christmas-frame .af-top,
+html[data-theme="dark"][data-season="christmas"] .christmas-frame .af-bottom {
+  filter: saturate(1.1) brightness(1.6);
+}

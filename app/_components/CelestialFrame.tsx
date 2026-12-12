@@ -1,18 +1,18 @@
-import { AutumnFrame } from "@/app/_components/AutumnFrame";
+import { ChristmasFrame } from "@/app/_components/ChristmasFrame";
 
 /**
  * Fixed decorative frame that sits behind the page content.
  *
  * The gold celestial layer — corner arcs, crescents, four-point stars and
- * beaded charm strands — is the light/dark frame. In autumn it is hidden (CSS,
- * `app/themes/autumn.css`) and `AutumnFrame`'s artwork takes its place. Both are
+ * beaded charm strands — is the light/dark frame. In christmas it is hidden (CSS,
+ * `app/themes/christmas.css`) and `ChristmasFrame`'s artwork takes its place. Both are
  * gated purely on `html[data-theme]`, so there is no client state here and
  * nothing to hydrate. Safe to render from a server component.
  */
 export function CelestialFrame() {
   return (
     <>
-      <AutumnFrame />
+      <ChristmasFrame />
 
       <div className="yume-frame" aria-hidden="true">
         <style>{CELESTIAL_FRAME_STYLES}</style>

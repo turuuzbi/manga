@@ -1,30 +1,31 @@
 /**
  * The site's themes, in the order the header button cycles through them.
  *
- * `light` and `dark` are the originals; `autumn` is the seasonal skin drawn
- * from the pressed-leaf frame — same layout and components, warm cream paper,
- * maple accents, plus the leaf/sun ornaments in `CelestialFrame`.
+ * `light` and `dark` are the originals; `christmas` is the seasonal skin drawn
+ * from the holly-and-bauble frame — same layout and components, snowy cream
+ * paper, berry-red and holly-green accents, in the same gold border and
+ * sun-and-crescent bands as the other skins (see `ChristmasFrame`).
  *
  * Every theme is applied the same way: `data-theme` on `<html>`, read by the
  * token blocks in `globals.css` and in `HomeLanding`'s scoped styles. Nothing
  * branches on the theme in JavaScript beyond the button itself.
  */
-export const THEMES = ["light", "autumn", "dark"] as const;
+export const THEMES = ["light", "christmas", "dark"] as const;
 
 export type Theme = (typeof THEMES)[number];
 
 export const DEFAULT_THEME: Theme = "light";
 
 /**
- * Whether the autumn skin is on offer — the one switch for the whole feature.
+ * Whether the christmas skin is on offer — the one switch for the whole feature.
  *
  * `NEXT_PUBLIC_SEASONAL_THEME`:
- *   - `auto` (default): on from 1 Oct to 30 Nov, Asia/Ulaanbaatar time
- *   - `autumn`: always on
- *   - `off`: never; autumn leaves the header cycle and a saved choice of it
+ *   - `auto` (default): on for all of December, Asia/Ulaanbaatar time
+ *   - `christmas`: always on
+ *   - `off`: never; christmas leaves the header cycle and a saved choice of it
  *     falls back to light
  *
- * While it is on, autumn is also the theme a visitor gets before they have
+ * While it is on, christmas is also the theme a visitor gets before they have
  * picked one themselves. An explicit pick (saved by the header button) always
  * wins, so someone who chose light or dark keeps it all season.
  *
@@ -33,10 +34,10 @@ export const DEFAULT_THEME: Theme = "light";
  * happened. The root layout's pre-paint script runs the same rule from
  * `SEASONAL_CONFIG`, so first paint and React agree.
  */
-export type SeasonalSetting = "auto" | "autumn" | "off";
+export type SeasonalSetting = "auto" | "christmas" | "off";
 
 export function parseSeasonalSetting(value: string | undefined): SeasonalSetting {
-  return value === "autumn" || value === "off" ? value : "auto";
+  return value === "christmas" || value === "off" ? value : "auto";
 }
 
 export const SEASONAL_SETTING = parseSeasonalSetting(
@@ -46,35 +47,35 @@ export const SEASONAL_SETTING = parseSeasonalSetting(
 
 /** Mongolia has no DST, so a fixed offset is exact. */
 const ULAANBAATAR_UTC_OFFSET_HOURS = 8;
-/** getUTCMonth() values: October and November. */
-const AUTUMN_MONTHS = [9, 10];
+/** getUTCMonth() values: December. */
+const CHRISTMAS_MONTHS = [11];
 
 /** Everything the pre-paint script needs to repeat the rule above. */
 export const SEASONAL_CONFIG = {
   setting: SEASONAL_SETTING,
   offsetHours: ULAANBAATAR_UTC_OFFSET_HOURS,
-  months: AUTUMN_MONTHS,
+  months: CHRISTMAS_MONTHS,
 };
 
-export function isAutumnEnabled(now: Date = new Date()): boolean {
-  if (SEASONAL_SETTING === "autumn") return true;
+export function isChristmasEnabled(now: Date = new Date()): boolean {
+  if (SEASONAL_SETTING === "christmas") return true;
   if (SEASONAL_SETTING === "off") return false;
 
   const ulaanbaatar = new Date(
     now.getTime() + ULAANBAATAR_UTC_OFFSET_HOURS * 3_600_000,
   );
-  return AUTUMN_MONTHS.includes(ulaanbaatar.getUTCMonth());
+  return CHRISTMAS_MONTHS.includes(ulaanbaatar.getUTCMonth());
 }
 
 /** The themes the header can cycle through right now. */
 export function availableThemes(now: Date = new Date()): Theme[] {
-  const autumn = isAutumnEnabled(now);
-  return THEMES.filter((theme) => theme !== "autumn" || autumn);
+  const christmas = isChristmasEnabled(now);
+  return THEMES.filter((theme) => theme !== "christmas" || christmas);
 }
 
 /** What a visitor with no saved choice sees. */
 export function resolveDefaultTheme(now: Date = new Date()): Theme {
-  return isAutumnEnabled(now) ? "autumn" : DEFAULT_THEME;
+  return isChristmasEnabled(now) ? "christmas" : DEFAULT_THEME;
 }
 
 export const THEME_STORAGE_KEY = "yume-theme";
@@ -84,7 +85,7 @@ export const THEME_CHANGE_EVENT = "yume-theme-change";
 
 export const THEME_LABELS: Record<Theme, string> = {
   light: "Гэгээн",
-  autumn: "Намар",
+  christmas: "Зул сар",
   dark: "Шөнө",
 };
 
@@ -97,7 +98,7 @@ export function isTheme(value: unknown): value is Theme {
 export function nextTheme(current: Theme): Theme {
   const cycle = availableThemes();
   const index = cycle.indexOf(current);
-  // A current theme that has left the cycle (autumn after the season) starts
+  // A current theme that has left the cycle (christmas after the season) starts
   // the cycle over rather than stalling on it.
   return cycle[(index + 1) % cycle.length];
 }

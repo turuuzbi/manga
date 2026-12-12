@@ -1,6 +1,6 @@
 @import "tailwindcss";
-/* The seasonal skin: one file, gated on html[data-theme="autumn"]. */
-@import "./themes/autumn.css";
+/* The seasonal skin: one file, gated on html[data-theme="christmas"]. */
+@import "./themes/christmas.css";
 
 :root {
   --background: #fffdf8;

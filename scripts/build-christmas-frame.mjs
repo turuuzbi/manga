@@ -1,16 +1,16 @@
 /**
- * Builds the autumn theme's image assets from public/themes/autumn/frame.png.
+ * Builds the christmas theme's image assets from public/themes/christmas/frame.png.
  *
- *   node scripts/build-autumn-frame.mjs
+ *   node scripts/build-christmas-frame.mjs
  *
  * Outputs, next to the source:
  *   frame.webp / frame.avif        full portrait frame — the phone background
- *   corner-{tl,tr,bl,br}.{webp,avif}  the pumpkin + leaf corners, as transparent
+ *   corner-{tl,tr,bl,br}.{webp,avif}  the holly + bauble corners, as transparent
  *                                  sprites for the desktop layout
  *   band.{webp,avif}               the sun-and-crescents motif, transparent
  *   frame-art.{webp,avif}          the full frame with transparent paper (dark theme)
  *
- * The desktop must not stretch the full frame (the sun and pumpkins would
+ * The desktop must not stretch the full frame (the sun and baubles would
  * distort), so the corners and band are cut out and the cream paper around them
  * is turned into alpha — they then sit on the page's own background without a
  * visible rectangle. frame.png stays as the universal fallback.
@@ -24,7 +24,7 @@ const dir = path.join(
   "..",
   "public",
   "themes",
-  "autumn",
+  "christmas",
 );
 const SOURCE = path.join(dir, "frame.png");
 
