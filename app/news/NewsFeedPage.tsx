@@ -10,6 +10,7 @@ import {
 } from "@/app/_components/MangaPosterCard";
 import { NewsFeedList } from "@/app/news/NewsFeedList";
 import { NEWS_STYLES } from "@/app/news/news-styles";
+import { SiteFooter } from "@/app/_components/SiteFooter";
 
 export function newsPageHref(page: number) {
   return page <= 1 ? "/news" : `/news/page/${page}`;
@@ -69,6 +70,7 @@ export async function NewsFeedPage({ page }: { page: number }) {
             </nav>
           ) : null}
         </main>
+        <SiteFooter />
       </div>
     </>
   );

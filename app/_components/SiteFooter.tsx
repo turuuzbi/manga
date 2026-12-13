@@ -1,0 +1,92 @@
+import Link from "next/link";
+import { Instagram } from "lucide-react";
+import { SCHEDULE_HREF } from "@/lib/schedule";
+
+const INSTAGRAM_HANDLE = "yume_orchuulagch";
+
+const FOOTER_LINKS = [
+  { label: "Сан", href: "/manga" },
+  { label: "Сүүлийн шинэчлэл", href: "/updates" },
+  { label: "Мэдээ", href: "/news" },
+  { label: "Хуваарь", href: SCHEDULE_HREF },
+  { label: "Багц", href: "/subscribe" },
+  { label: "Нууцлалын бодлого", href: "/privacy" },
+];
+
+const FOOTER_STYLES = `
+.yume-footer {
+  position: relative; z-index: 10;
+  margin-top: 8px;
+  border-top: 1px solid var(--home-line);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--home-plum-soft);
+}
+.yume-footer-inner {
+  max-width: 80rem; margin: 0 auto;
+  padding: 28px 16px 36px;
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 18px 28px;
+}
+@media (min-width: 768px) { .yume-footer-inner { padding: 32px 32px 40px; } }
+.yume-footer-brand {
+  font-family: 'Cormorant Garamond', serif; font-weight: 700; font-style: italic;
+  font-size: 20px; color: var(--home-plum); text-decoration: none;
+}
+.yume-footer-copy { font-size: 12px; margin-top: 2px; }
+.yume-footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.yume-footer a.yume-footer-link {
+  font-family: 'Marcellus', serif; font-size: 13px; letter-spacing: 0.04em;
+  color: var(--home-plum-soft); text-decoration: none;
+  transition: color 0.2s;
+}
+.yume-footer a.yume-footer-link:hover,
+.yume-footer a.yume-footer-link:focus-visible { color: var(--home-rose-deep); }
+.yume-footer a.yume-footer-social {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 13px; border-radius: 999px;
+  border: 1px solid var(--home-line-strong);
+  font-size: 13px; font-weight: 600;
+  color: var(--home-plum); text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+}
+.yume-footer a.yume-footer-social:hover,
+.yume-footer a.yume-footer-social:focus-visible {
+  border-color: var(--home-rose); color: var(--home-rose-deep);
+}
+`;
+
+/** The links row at the bottom of the reading pages. */
+export function SiteFooter() {
+  return (
+    <footer className="yume-footer">
+      <style>{FOOTER_STYLES}</style>
+      <div className="yume-footer-inner">
+        <div>
+          <Link href="/" className="yume-footer-brand">
+            ЮҮМЭ Орчуулагч
+          </Link>
+          <p className="yume-footer-copy" suppressHydrationWarning>
+            © {new Date().getFullYear()} yumemanga.mn
+          </p>
+        </div>
+
+        <nav aria-label="Сайтын холбоос">
+          {FOOTER_LINKS.map((link) => (
+            <Link key={link.href} href={link.href} className="yume-footer-link">
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <a
+          href={`https://instagram.com/${INSTAGRAM_HANDLE}`}
+          target="_blank"
+          rel="noreferrer"
+          className="yume-footer-social"
+        >
+          <Instagram size={15} aria-hidden="true" />@{INSTAGRAM_HANDLE}
+        </a>
+      </div>
+    </footer>
+  );
+}

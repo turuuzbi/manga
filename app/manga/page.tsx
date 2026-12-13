@@ -11,6 +11,7 @@ import {
   buildGoogleFontsHref,
   type MangaStatusValue,
 } from "@/app/_components/MangaPosterCard";
+import { SiteFooter } from "@/app/_components/SiteFooter";
 
 export const dynamic = "force-dynamic";
 
@@ -413,6 +414,7 @@ export default async function MangaLibraryPage({
             </div>
           )}
         </main>
+        <SiteFooter />
       </div>
     </>
   );

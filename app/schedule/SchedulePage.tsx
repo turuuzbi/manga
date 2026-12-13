@@ -15,6 +15,7 @@ import {
 } from "@/app/_components/MangaPosterCard";
 import { ScheduleDay } from "@/app/schedule/ScheduleDay";
 import { thumb } from "@/lib/thumb";
+import { SiteFooter } from "@/app/_components/SiteFooter";
 
 const SCHEDULE_STYLES = `
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Marcellus&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap');
@@ -403,6 +404,7 @@ export async function SchedulePage() {
             <div className="ys-empty">Хуваарь удахгүй гарна.</div>
           )}
         </main>
+        <SiteFooter />
       </div>
     </>
   );

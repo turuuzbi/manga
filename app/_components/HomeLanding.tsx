@@ -21,6 +21,7 @@ import type { ChapterFeedCard } from "@/lib/chapter-feed";
 import { RecentCommentsCarousel } from "@/app/_components/comments/RecentCommentsCarousel";
 import type { RecentCommentCard } from "@/lib/comment-rules";
 import { thumb } from "@/lib/thumb";
+import { SiteFooter } from "@/app/_components/SiteFooter";
 
 /** Cards in "Бүх манга" on the homepage: two rows of five on desktop. */
 const HOME_ALL_LIMIT = 10;
@@ -542,6 +543,7 @@ export function HomeLanding({
             ) : null}
           </section>
         </main>
+        <SiteFooter />
       </div>
     </>
   );

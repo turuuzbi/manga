@@ -10,6 +10,7 @@ import { MangaTopNav } from "@/app/_components/MangaTopNav";
 import { CelestialFrame } from "@/app/_components/CelestialFrame";
 import { MarkArticleSeen } from "@/app/news/NewsFeedList";
 import { NEWS_STYLES } from "@/app/news/news-styles";
+import { SiteFooter } from "@/app/_components/SiteFooter";
 
 // An article reads the same for everyone, so it is cached: built on its first
 // request, then served without running server code. Saving or deleting it in
@@ -103,6 +104,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             <div className="yn-body yume-md">{renderMarkdown(article.body)}</div>
           </article>
         </main>
+        <SiteFooter />
 
         <MarkArticleSeen itemKey={ARTICLE_KEY(article.id)} articleId={article.id} />
       </div>

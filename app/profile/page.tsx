@@ -16,6 +16,7 @@ import {
   BackgroundGallery,
   GALLERY_STYLES,
 } from "@/app/profile/BackgroundGallery";
+import { SiteFooter } from "@/app/_components/SiteFooter";
 
 export const dynamic = "force-dynamic";
 
@@ -119,6 +120,7 @@ export default async function ProfilePage() {
             )}
           </section>
         </main>
+        <SiteFooter />
       </div>
     </>
   );

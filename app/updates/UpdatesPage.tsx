@@ -13,6 +13,7 @@ import {
   CHAPTER_CARD_STYLES,
   ChapterFeedCards,
 } from "@/app/_components/ChapterFeedCards";
+import { SiteFooter } from "@/app/_components/SiteFooter";
 
 /** Cards per page: 2/3/4 columns divide it evenly. */
 export const UPDATES_PAGE_SIZE = 24;
@@ -125,6 +126,7 @@ export async function UpdatesPage({ page }: { page: number }) {
             </nav>
           ) : null}
         </main>
+        <SiteFooter />
       </div>
     </>
   );

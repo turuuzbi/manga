@@ -22,6 +22,7 @@ import { MangaTopNav } from "@/app/_components/MangaTopNav";
 import { ChristmasFrame } from "@/app/_components/ChristmasFrame";
 import { SITE_NAME, metaDescription } from "@/lib/site";
 import { formatDateDots } from "@/lib/relative-time";
+import { SiteFooter } from "@/app/_components/SiteFooter";
 
 export const dynamic = "force-dynamic";
 
@@ -982,6 +983,7 @@ export default async function MangaPreviewPage({
           comments={manga.comments}
         />
       </main>
+      <SiteFooter />
     </div>
   );
 }
