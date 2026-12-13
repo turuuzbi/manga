@@ -176,27 +176,32 @@ html[data-theme="dark"] .yume-home {
     radial-gradient(circle at 76% 70%, color-mix(in srgb, var(--home-gold) 30%, transparent), transparent 58%),
     var(--home-paper-2);
 }
-/* Only a soft gradient along the bottom edge, behind the title. The panel's
-   own art and speech bubbles stay uncovered. */
-.yume-hero-overlay {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 42%;
-  background: linear-gradient(to top, rgba(20, 12, 16, 0.7), rgba(20, 12, 16, 0.3) 48%, transparent);
-  pointer-events: none;
-}
+/* The title sits on its own dark strip along the bottom edge, so it never
+   lands on top of the lettering already drawn in the panel. Above the strip
+   the art stays uncovered. */
+.yume-hero-overlay { display: none; }
 .yume-hero-body {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  display: flex; align-items: center; justify-content: center;
   /* Bottom padding leaves room for the dots under the title. */
-  padding: 0 clamp(16px, 3.2vw, 40px) clamp(30px, 3.6vw, 44px);
+  padding: clamp(10px, 1.4vw, 16px) clamp(16px, 3.2vw, 40px) clamp(28px, 3vw, 38px);
+  background: linear-gradient(to top, rgba(16, 10, 14, 0.9), rgba(16, 10, 14, 0.76));
+  border-top: 1px solid color-mix(in srgb, var(--home-gold) 40%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 .yume-hero-title {
   font-family: 'Cormorant Garamond', serif;
   font-weight: 700; font-style: italic;
-  font-size: clamp(1.5rem, 3.4vw, 3rem);
-  line-height: 1.04; color: #fff;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
-  max-width: min(22ch, 100%);
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  font-size: clamp(1.2rem, 2.2vw, 2rem);
+  line-height: 1.12; color: #fff;
+  text-align: center;
+  max-width: 100%;
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
   overflow: hidden;
+}
+@media (max-width: 900px) {
+  .yume-hero-title { -webkit-line-clamp: 2; }
 }
 
 .yume-hero-slide {
