@@ -353,13 +353,11 @@ export function HomeLanding({
     (left, right) =>
       right.mangaCount - left.mangaCount || left.name.localeCompare(right.name),
   );
-  const hiddenGenreCount = Math.max(0, genresBySize.length - HOME_GENRE_LIMIT);
-  const shownGenres = showAllGenres
-    ? genresBySize
-    : genresBySize.filter(
-        (genre, index) =>
-          index < HOME_GENRE_LIMIT || genre.name === activeGenre,
-      );
+  const collapsedGenres = genresBySize.filter(
+    (genre, index) => index < HOME_GENRE_LIMIT || genre.name === activeGenre,
+  );
+  const hiddenGenreCount = genresBySize.length - collapsedGenres.length;
+  const shownGenres = showAllGenres ? genresBySize : collapsedGenres;
   const filteredManga = activeGenre
     ? allManga.filter((manga) => manga.genres.includes(activeGenre))
     : allManga;
@@ -498,7 +496,7 @@ export function HomeLanding({
                   {genre.name}
                 </button>
               ))}
-              {hiddenGenreCount > 0 && (
+              {(hiddenGenreCount > 0 || showAllGenres) && (
                 <button
                   type="button"
                   aria-expanded={showAllGenres}
