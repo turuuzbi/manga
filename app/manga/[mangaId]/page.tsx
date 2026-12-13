@@ -215,11 +215,11 @@ const PREVIEW_STYLES = `
 .yume-detail .yd-star {
   display: inline-flex; padding: 6px; border-radius: 999px;
   background: none; border: 0; cursor: pointer;
-  color: var(--home-line-strong);
-  transition: color 0.15s, transform 0.15s;
+  color: var(--home-plum-soft); opacity: 0.6;
+  transition: color 0.15s, opacity 0.15s, transform 0.15s;
 }
 .yume-detail .yd-star svg { fill: transparent; transition: fill 0.15s; }
-.yume-detail .yd-star.is-on { color: var(--home-gold); }
+.yume-detail .yd-star.is-on { color: var(--home-gold); opacity: 1; }
 .yume-detail .yd-star.is-on svg { fill: var(--home-gold); }
 .yume-detail .yd-star:hover { transform: scale(1.12); }
 .yume-detail .yd-star:focus-visible { outline: 2px solid var(--home-rose); outline-offset: 1px; }
