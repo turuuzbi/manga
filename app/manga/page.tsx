@@ -65,6 +65,11 @@ const LIBRARY_STYLES = `
   color: var(--home-gold);
   width: 100%; margin-bottom: 2px;
 }
+.yume-library .yl-more-genres { width: 100%; }
+.yume-library .yl-more-genres summary { list-style: none; display: inline-block; }
+.yume-library .yl-more-genres summary::-webkit-details-marker { display: none; }
+.yume-library .yl-more-genres[open] summary { border-color: var(--home-rose); color: var(--home-rose-deep); }
+.yume-library .yl-sort { display: flex; flex-wrap: wrap; gap: 6px; }
 .yume-library .yl-count {
   font-family: 'Marcellus', serif;
   font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
@@ -87,6 +92,21 @@ const STATUS_FILTERS: Array<{ value: MangaStatusValue; label: string }> = [
   { value: "ONESHOT", label: "Oneshot" },
 ];
 
+const SORT_OPTIONS = [
+  { value: "new", label: "Шинэчлэгдсэн" },
+  { value: "popular", label: "Их үзэлттэй" },
+  { value: "az", label: "А-Я" },
+] as const;
+
+type SortValue = (typeof SORT_OPTIONS)[number]["value"];
+
+function isSortValue(value: string): value is SortValue {
+  return SORT_OPTIONS.some((entry) => entry.value === value);
+}
+
+/** Genres shown before the rest fold under "Бусад төрөл". */
+const VISIBLE_GENRES = 10;
+
 const VALID_STATUSES = new Set(STATUS_FILTERS.map((entry) => entry.value));
 
 function isStatusValue(value: string): value is MangaStatusValue {
@@ -98,12 +118,15 @@ function buildHref(params: {
   q?: string;
   genre?: string;
   status?: string;
+  sort?: SortValue;
 }) {
   const search = new URLSearchParams();
 
   if (params.q) search.set("q", params.q);
   if (params.genre) search.set("genre", params.genre);
   if (params.status) search.set("status", params.status);
+  // "new" is the default, so it stays out of the address.
+  if (params.sort && params.sort !== "new") search.set("sort", params.sort);
 
   const query = search.toString();
 
@@ -115,6 +138,7 @@ type LibraryPageProps = {
     q?: string;
     genre?: string;
     status?: string;
+    sort?: string;
   }>;
 };
 
@@ -126,6 +150,15 @@ export default async function MangaLibraryPage({
   const genre = (params.genre ?? "").trim();
   const status = (params.status ?? "").trim().toUpperCase();
   const activeStatus = isStatusValue(status) ? status : null;
+  const sortParam = (params.sort ?? "").trim().toLowerCase();
+  const sort: SortValue = isSortValue(sortParam) ? sortParam : "new";
+  // Every link on the page keeps the current search, filters and sort.
+  const keep = {
+    q: query,
+    genre: genre || undefined,
+    status: activeStatus ?? undefined,
+    sort,
+  };
 
   const where: Prisma.MangaWhereInput = {
     ...(query
@@ -153,7 +186,7 @@ export default async function MangaLibraryPage({
         chapters: {
           orderBy: { chapterNumber: "desc" },
           take: 1,
-          select: { chapterNumber: true },
+          select: { chapterNumber: true, publishedAt: true },
         },
       },
     }),
@@ -165,7 +198,41 @@ export default async function MangaLibraryPage({
     }),
   ]);
 
-  const series = mangas.map((manga) => ({
+  const sorted = [...mangas].sort((left, right) => {
+    if (sort === "popular") {
+      return (
+        right.viewCount - left.viewCount ||
+        left.mangaName.localeCompare(right.mangaName)
+      );
+    }
+
+    if (sort === "new") {
+      const leftTime = left.chapters[0]?.publishedAt?.getTime() ?? 0;
+      const rightTime = right.chapters[0]?.publishedAt?.getTime() ?? 0;
+      return (
+        rightTime - leftTime || left.mangaName.localeCompare(right.mangaName)
+      );
+    }
+
+    return left.mangaName.localeCompare(right.mangaName);
+  });
+
+  // Most-used genres first; the active one always stays in view.
+  const genresByCount = [...genreFilters].sort(
+    (left, right) =>
+      right._count.mangas - left._count.mangas ||
+      left.name.localeCompare(right.name),
+  );
+  const shownGenres = genresByCount.slice(0, VISIBLE_GENRES);
+  if (genre && !shownGenres.some((entry) => entry.name === genre)) {
+    const active = genresByCount.find((entry) => entry.name === genre);
+    if (active) shownGenres.push(active);
+  }
+  const foldedGenres = genresByCount.filter(
+    (entry) => !shownGenres.includes(entry),
+  );
+
+  const series = sorted.map((manga) => ({
     id: manga.id,
     title: manga.mangaName,
     genres: manga.genres.map((entry) => entry.genre.name),
@@ -230,12 +297,15 @@ export default async function MangaLibraryPage({
             {activeStatus ? (
               <input type="hidden" name="status" value={activeStatus} />
             ) : null}
+            {sort !== "new" ? (
+              <input type="hidden" name="sort" value={sort} />
+            ) : null}
           </form>
 
           <div className="motion-ink-up yl-filters">
             <span className="yl-group-label">Төлөв</span>
             <Link
-              href={buildHref({ q: query, genre })}
+              href={buildHref({ ...keep, status: undefined })}
               className={`yume-pill${activeStatus === null ? " active" : ""}`}
             >
               Бүгд
@@ -244,8 +314,7 @@ export default async function MangaLibraryPage({
               <Link
                 key={entry.value}
                 href={buildHref({
-                  q: query,
-                  genre,
+                  ...keep,
                   status: activeStatus === entry.value ? undefined : entry.value,
                 })}
                 className={`yume-pill${activeStatus === entry.value ? " active" : ""}`}
@@ -258,18 +327,17 @@ export default async function MangaLibraryPage({
           <div className="motion-ink-up yl-filters mb-8">
             <span className="yl-group-label">Төрөл</span>
             <Link
-              href={buildHref({ q: query, status: activeStatus ?? undefined })}
+              href={buildHref({ ...keep, genre: undefined })}
               className={`yume-pill${genre ? "" : " active"}`}
             >
               Бүгд
             </Link>
-            {genreFilters.map((entry) => (
+            {shownGenres.map((entry) => (
               <Link
                 key={entry.name}
                 href={buildHref({
-                  q: query,
+                  ...keep,
                   genre: genre === entry.name ? undefined : entry.name,
-                  status: activeStatus ?? undefined,
                 })}
                 title={`${entry._count.mangas} манга`}
                 className={`yume-pill${genre === entry.name ? " active" : ""}`}
@@ -277,9 +345,42 @@ export default async function MangaLibraryPage({
                 {entry.name}
               </Link>
             ))}
+            {foldedGenres.length > 0 ? (
+              <details className="yl-more-genres">
+                <summary className="yume-pill">
+                  Бусад төрөл (+{foldedGenres.length})
+                </summary>
+                <div className="yl-filters" style={{ marginTop: 8 }}>
+                  {foldedGenres.map((entry) => (
+                    <Link
+                      key={entry.name}
+                      href={buildHref({ ...keep, genre: entry.name })}
+                      title={`${entry._count.mangas} манга`}
+                      className="yume-pill"
+                    >
+                      {entry.name}
+                    </Link>
+                  ))}
+                </div>
+              </details>
+            ) : null}
           </div>
 
-          <p className="yl-count mb-5">{series.length} цуврал</p>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="yl-count">{series.length} цуврал</p>
+            <div className="yl-sort" role="group" aria-label="Эрэмбэлэх">
+              {SORT_OPTIONS.map((entry) => (
+                <Link
+                  key={entry.value}
+                  href={buildHref({ ...keep, sort: entry.value })}
+                  aria-current={sort === entry.value ? "true" : undefined}
+                  className={`yume-pill${sort === entry.value ? " active" : ""}`}
+                >
+                  {entry.label}
+                </Link>
+              ))}
+            </div>
+          </div>
 
           {series.length > 0 ? (
             <div className="yume-grid">
