@@ -23,6 +23,7 @@ import { ChristmasFrame } from "@/app/_components/ChristmasFrame";
 import { SITE_NAME, metaDescription } from "@/lib/site";
 import { formatDateDots } from "@/lib/relative-time";
 import { SiteFooter } from "@/app/_components/SiteFooter";
+import { SimilarSeries } from "@/app/manga/[mangaId]/SimilarSeries";
 
 export const dynamic = "force-dynamic";
 
@@ -981,6 +982,11 @@ export default async function MangaPreviewPage({
           mangaId={manga.id}
           currentUserId={currentDbUser?.id}
           comments={manga.comments}
+        />
+
+        <SimilarSeries
+          mangaId={manga.id}
+          genreIds={manga.genres.map((entry) => entry.genreId)}
         />
       </main>
       <SiteFooter />
