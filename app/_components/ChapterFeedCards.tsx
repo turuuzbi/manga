@@ -113,6 +113,7 @@ export const CHAPTER_CARD_STYLES = `
 function ChapterCard({
   card,
   onOpen,
+  now,
 }: {
   card: ChapterFeedCard;
   onOpen: (event: React.MouseEvent<HTMLAnchorElement>, card: ChapterFeedCard) => void;
