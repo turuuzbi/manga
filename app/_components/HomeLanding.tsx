@@ -22,6 +22,9 @@ import { RecentCommentsCarousel } from "@/app/_components/comments/RecentComment
 import type { RecentCommentCard } from "@/lib/comment-rules";
 import { thumb } from "@/lib/thumb";
 
+/** Cards in "Бүх манга" on the homepage: two rows of five on desktop. */
+const HOME_ALL_LIMIT = 10;
+
 interface GenreFilter {
   name: string;
   mangaCount: number;
@@ -97,7 +100,14 @@ html[data-theme="dark"] .yume-home {
    and stack on phones. */
 .yume-promo { display: grid; gap: 16px; }
 @media (min-width: 900px) {
-  .yume-promo { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+  /* Capped and centred on wide screens: a full-width 3:1 banner stood about
+     400px tall, three of them took a fifth of the page. Narrower keeps the
+     whole artwork (no cropping) at roughly 350px. */
+  .yume-promo {
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    max-width: 1040px;
+    margin-inline: auto;
+  }
 }
 .yume-promo-card {
   display: block;
@@ -338,6 +348,11 @@ export function HomeLanding({
   const filteredManga = activeGenre
     ? allManga.filter((manga) => manga.genres.includes(activeGenre))
     : allManga;
+  // The homepage shows two rows; the library page has the full list.
+  const shownManga = filteredManga.slice(0, HOME_ALL_LIMIT);
+  const libraryHref = activeGenre
+    ? `/manga?genre=${encodeURIComponent(activeGenre)}`
+    : "/manga";
 
   const fontsToLoad = [
     ...featured.map((slide) => slide.titleFont ?? ""),
@@ -438,7 +453,11 @@ export function HomeLanding({
           <PromoSlot banner={promoSlots[3]} slot={4} />
 
           <section id="all" className="motion-ink-up motion-ink-up-delay-3 mt-4">
-            <SectionHeader eyebrow="Бүх цуглуулга" title="Бүх манга" />
+            <SectionHeader
+              eyebrow="Бүх цуглуулга"
+              title="Бүх манга"
+              viewAllHref="/manga"
+            />
 
             <div
               className="mb-9 flex flex-nowrap gap-2 overflow-x-auto pb-2"
@@ -471,7 +490,7 @@ export function HomeLanding({
 
             {filteredManga.length > 0 ? (
               <div className="yume-grid">
-                {filteredManga.map((manga, index) => (
+                {shownManga.map((manga, index) => (
                   <MangaPosterCard
                     key={manga.id}
                     manga={manga}
@@ -483,6 +502,19 @@ export function HomeLanding({
             ) : (
               <EmptyState genre={activeGenre} />
             )}
+
+            {filteredManga.length > shownManga.length ? (
+              <div className="mt-9 flex justify-center">
+                <Link
+                  href={libraryHref}
+                  prefetch={false}
+                  className="yume-pill active"
+                  style={{ fontSize: 13, padding: "10px 26px" }}
+                >
+                  Бүгдийг үзэх ({filteredManga.length})
+                </Link>
+              </div>
+            ) : null}
           </section>
         </main>
       </div>
