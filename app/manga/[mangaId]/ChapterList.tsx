@@ -34,6 +34,8 @@ export type ChapterListItem = {
   isPaywalled: boolean;
   /** Opening this would spend one of today's free unlocks. */
   spendsFreeRead: boolean;
+  /** Published in the last three days. */
+  isNew?: boolean;
 };
 
 type SortOrder = "asc" | "desc";
@@ -383,6 +385,7 @@ export function ChapterList({
               <div className="yd-chapter-body">
                 <p className="yd-chapter-title">
                   {formatChapterLabel(chapter.chapterNumber, chapter.title)}
+                  {chapter.isNew ? <span className="yd-new-pill">Шинэ</span> : null}
                 </p>
                 <div className="yd-chapter-meta">
                   <span>

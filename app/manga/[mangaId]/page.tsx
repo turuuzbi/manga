@@ -442,6 +442,16 @@ const PREVIEW_STYLES = `
   font-size: 19px; line-height: 1.2; color: var(--home-plum);
 }
 .yume-detail .yd-chapter:hover .yd-chapter-title { color: var(--home-rose-deep); }
+.yume-detail .yd-new-pill {
+  display: inline-flex; align-items: center;
+  margin-left: 10px; padding: 3px 9px; border-radius: 999px;
+  vertical-align: 3px;
+  font-family: 'Marcellus', serif; font-style: normal;
+  font-size: 9.5px; letter-spacing: 0.16em; line-height: 1.2;
+  color: #fff;
+  background: linear-gradient(135deg, #e8637e 0%, #b8405c 100%);
+  box-shadow: 0 6px 14px -8px var(--home-rose-deep);
+}
 .yume-detail .yd-chapter-meta {
   margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 16px;
   font-size: 12.5px; color: var(--home-plum-soft);
@@ -914,6 +924,8 @@ export default async function MangaPreviewPage({
 
   // Plain, serializable view-model for the client-sortable chapter list.
   // Must come after fallbackPageByChapter/read-state are computed above.
+  // Chapters out in the last three days get a small "ШИНЭ" mark.
+  const newSince = Date.now() - 3 * 24 * 60 * 60 * 1000;
   const chapterItems = manga.chapters.map((chapter) => ({
     id: chapter.id,
     chapterNumber: chapter.chapterNumber,
@@ -930,6 +942,9 @@ export default async function MangaPreviewPage({
     // signed-out visitors.
     isPaywalled: !viewerIsPremium && paywalledChapterIds.has(chapter.id),
     spendsFreeRead: freeSpendChapterIds.has(chapter.id),
+    isNew:
+      chapter.publishedAt.getTime() >= newSince &&
+      chapter.publishedAt.getTime() <= Date.now(),
   }));
 
   // Admin-chosen default poster wins over the plain cover fields.

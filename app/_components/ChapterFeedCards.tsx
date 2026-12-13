@@ -16,6 +16,9 @@ import {
 import type { ChapterFeedCard, ViewerFeedFlags } from "@/lib/chapter-feed";
 import { thumb } from "@/lib/thumb";
 
+/** Chapters out in the last three days get a small "ШИНЭ" mark. */
+const NEW_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+
 const STATUS_MODIFIER: Record<ChapterFeedCard["status"], string> = {
   ONGOING: "",
   COMPLETED: " is-completed",
@@ -26,6 +29,19 @@ const STATUS_MODIFIER: Record<ChapterFeedCard["status"], string> = {
 
 /** Extra rules on top of YUME_CARD_STYLES for chapter cards. */
 export const CHAPTER_CARD_STYLES = `
+.yume-new {
+  position: absolute; top: 8px; left: 8px; z-index: 3;
+  font-family: 'Marcellus', serif;
+  font-size: 9px; letter-spacing: 0.14em; line-height: 1.2;
+  padding: 3px 8px; border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(135deg, #e8637e 0%, #b8405c 100%);
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+.yume-new + .yume-status { max-width: calc(100% - 52px); }
+.yume-feed-grid .yume-new + .yume-status { max-width: calc(100% - 40px); }
+.yume-feed-grid .yume-new { top: 5px; left: 5px; font-size: 7.5px; padding: 2px 6px; letter-spacing: 0.08em; }
 .yume-card-time {
   display: inline-flex; align-items: center; gap: 5px;
   margin-top: 5px;
@@ -100,7 +116,16 @@ function ChapterCard({
 }: {
   card: ChapterFeedCard;
   onOpen: (event: React.MouseEvent<HTMLAnchorElement>, card: ChapterFeedCard) => void;
+  /** Client clock, set after mount so the cached page and hydration agree. */
+  now: number | null;
 }) {
+  const published = Date.parse(card.publishedAt);
+  const isNew =
+    now !== null &&
+    Number.isFinite(published) &&
+    published <= now &&
+    now - published < NEW_WINDOW_MS;
+
   return (
     <Link
       href={`/reader/${card.chapterId}`}
@@ -112,6 +137,7 @@ function ChapterCard({
       aria-label={`${card.mangaTitle} — Бүлэг ${card.chapterNumber}`}
     >
       <div className="yume-poster">
+        {isNew ? <span className="yume-new">Шинэ</span> : null}
         <span className={`yume-status${STATUS_MODIFIER[card.status]}`}>
           {STATUS_LABELS[card.status]}
         </span>
@@ -181,6 +207,12 @@ export function ChapterFeedCards({
     value: ViewerFeedFlags;
   } | null>(null);
   const idsKey = baseCards.map((card) => card.chapterId).join(",");
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    // Read the clock only after mount: these cards are often on cached pages.
+    setNow(Date.now());
+  }, []);
 
   useEffect(() => {
     if (viewerFlags !== "client" || !isSignedIn || !idsKey) {
@@ -235,7 +267,7 @@ export function ChapterFeedCards({
     <>
       <div className={layout === "rail" ? "yume-rail" : "yume-feed-grid"}>
         {cards.map((card) => (
-          <ChapterCard key={card.chapterId} card={card} onOpen={onOpen} />
+          <ChapterCard key={card.chapterId} card={card} onOpen={onOpen} now={now} />
         ))}
       </div>
 
