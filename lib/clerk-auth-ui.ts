@@ -80,6 +80,32 @@ const commonMongolianLocalization = {
   socialButtonsBlockButton: "{{provider|titleize}}-ээр үргэлжлүүлэх",
   formResendCodeLink: "Код дахин илгээх",
   badge__default: "Хөгжүүлэлтийн горим",
+  // The sign-in form asks for "email or username" in one box; without these
+  // two keys Clerk fell back to English under a Mongolian title.
+  formFieldLabel__emailAddress_username: "Имэйл эсвэл хэрэглэгчийн нэр",
+  formFieldInputPlaceholder__emailAddress_username:
+    "Имэйл эсвэл хэрэглэгчийн нэрээ оруулна уу",
+  formFieldLabel__confirmPassword: "Нууц үгээ давтах",
+  formFieldInputPlaceholder__confirmPassword: "Нууц үгээ дахин оруулна уу",
+  formFieldLabel__newPassword: "Шинэ нууц үг",
+  formFieldLabel__phoneNumber: "Утасны дугаар",
+  formFieldInputPlaceholder__phoneNumber: "Утасны дугаараа оруулна уу",
+  formFieldAction__forgotPassword: "Нууц үгээ мартсан?",
+  formFieldHintText__optional: "Заавал биш",
+  backButton: "Буцах",
+  lastAuthenticationStrategy: "Сүүлд ашигласан",
+  unstable__errors: {
+    form_identifier_not_found: "Ийм бүртгэл олдсонгүй.",
+    form_password_incorrect: "Нууц үг буруу байна. Дахин оролдоно уу.",
+    form_password_pwned:
+      "Энэ нууц үг өөр сайтаас алдагдсан тул ашиглах боломжгүй. Өөр нууц үг сонгоно уу.",
+    form_password_length_too_short: "Нууц үг хэт богино байна.",
+    form_identifier_exists__email_address: "Энэ имэйл бүртгэлтэй байна.",
+    form_identifier_exists__username: "Энэ хэрэглэгчийн нэр бүртгэлтэй байна.",
+    form_param_format_invalid__email_address: "Имэйл хаяг буруу байна.",
+    form_code_incorrect: "Код буруу байна.",
+    not_allowed_access: "Энэ хаягаар нэвтрэх боломжгүй.",
+  },
 } as const;
 
 export const mongolianLocalization = {
@@ -114,6 +140,43 @@ export const mongolianLocalization = {
       title: "Нууц үгээ оруулна уу",
       subtitle: "Бүртгэл рүүгээ нэвтрэхийн тулд нууц үгээ оруулна уу.",
       actionLink: "Өөр аргаар нэвтрэх",
+    },
+    emailCode: {
+      title: "Имэйлээ шалгана уу",
+      subtitle: "Нэвтрэхийн тулд имэйл рүү илгээсэн кодоо оруулна уу.",
+      formTitle: "Баталгаажуулах код",
+      resendButton: "Код ирээгүй юу? Дахин илгээх",
+    },
+    emailLink: {
+      title: "Имэйлээ шалгана уу",
+      subtitle: "Имэйл рүү илгээсэн холбоосоор нэвтэрнэ үү.",
+      formTitle: "Нэвтрэх холбоос",
+      resendButton: "Холбоос ирээгүй юу? Дахин илгээх",
+    },
+    alternativeMethods: {
+      title: "Өөр аргаар нэвтрэх",
+      subtitle: "Нэвтрэх өөр аргаа сонгоно уу.",
+      actionLink: "Тусламж авах",
+      actionText: "Эдгээрийн аль нь ч болохгүй байна уу?",
+      blockButton__emailCode: "{{identifier}} руу код илгээх",
+      blockButton__emailLink: "{{identifier}} руу холбоос илгээх",
+      blockButton__password: "Нууц үгээр нэвтрэх",
+    },
+    forgotPasswordAlternativeMethods: {
+      title: "Нууц үгээ мартсан уу?",
+      label__alternativeMethods: "Эсвэл өөр аргаар нэвтрэх:",
+      blockButton__resetPassword: "Нууц үгээ сэргээх",
+    },
+    forgotPassword: {
+      title: "Нууц үг сэргээх",
+      subtitle: "Нууц үгээ сэргээхийн тулд имэйл рүү илгээсэн кодоо оруулна уу.",
+      formTitle: "Сэргээх код",
+      resendButton: "Код ирээгүй юу? Дахин илгээх",
+    },
+    resetPassword: {
+      title: "Шинэ нууц үг",
+      formButtonPrimary: "Нууц үг солих",
+      successMessage: "Нууц үг солигдлоо. Нэвтэрч байна…",
     },
   },
 } as const;
