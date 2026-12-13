@@ -416,6 +416,8 @@ model ArticleSeen {
 
 enum NotificationKind {
   REWARD
+  // A series the reader saved got a new chapter.
+  NEW_CHAPTER
 }
 
 // A notice for one reader, shown in their МЭДЭЭ feed next to the articles and
@@ -428,12 +430,16 @@ model UserNotification {
   href      String?
   // Set for REWARD notices. Unique, so a grant can never notify twice.
   rewardId  String?          @unique
+  // Set for NEW_CHAPTER notices. Unique per reader, so re-running an upload
+  // can never notify twice about the same chapter.
+  chapterId String?
   seenAt    DateTime?
   createdAt DateTime         @default(now())
 
   user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   reward UserReward? @relation(fields: [rewardId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, chapterId])
   @@index([userId, createdAt])
 }
 

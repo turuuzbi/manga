@@ -19,6 +19,7 @@ import {
 import { deleteFromR2, getR2KeyFromUrl, uploadToR2 } from "@/lib/r2";
 import { readUploadedUrl, readUploadedUrls } from "@/lib/uploads";
 import { placeInFeaturedSlider } from "@/lib/featured";
+import { notifyNewChapter } from "@/lib/chapter-notify";
 import {
   parseContentWarning,
   type ContentWarningValue,
@@ -706,6 +707,13 @@ async function createChapterWithPages({
       })),
     });
 
+    await notifyNewChapter({
+      mangaId,
+      mangaName,
+      chapterId: chapter.id,
+      chapterNumber,
+    });
+
     return {
       mangaId,
       mangaName,
@@ -739,6 +747,13 @@ async function createChapterWithPages({
   });
 
   revalidatePath("/admin");
+
+  await notifyNewChapter({
+    mangaId,
+    mangaName,
+    chapterId: chapter.id,
+    chapterNumber,
+  });
 
   return {
     mangaId,
