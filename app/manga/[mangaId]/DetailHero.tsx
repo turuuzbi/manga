@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { setPosterChoiceAction } from "@/app/manga/[mangaId]/actions";
 import { formatCompactCount } from "@/lib/format";
+import { SaveSeriesButton } from "@/app/manga/[mangaId]/SeriesEngagement";
 
 type GenreTag = {
   id: string;
@@ -43,6 +44,7 @@ type DetailHeroProps = {
   initialPoster: string | null;
   firstChapterId: string | null;
   canChoosePoster: boolean;
+  isSaved: boolean;
 };
 
 export function DetailHero({
@@ -56,6 +58,7 @@ export function DetailHero({
   initialPoster,
   firstChapterId,
   canChoosePoster,
+  isSaved,
 }: DetailHeroProps) {
   const [selectedPoster, setSelectedPoster] = useState<string | null>(
     initialPoster,
@@ -143,6 +146,8 @@ export function DetailHero({
           ) : (
             <span className="yd-btn-muted">Уншах боломжтой бүлэг алга</span>
           )}
+
+          <SaveSeriesButton mangaId={mangaId} initialSaved={isSaved} />
 
           {canChoosePoster ? (
             <button

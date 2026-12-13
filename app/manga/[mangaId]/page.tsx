@@ -24,6 +24,7 @@ import { SITE_NAME, metaDescription } from "@/lib/site";
 import { formatDateDots } from "@/lib/relative-time";
 import { SiteFooter } from "@/app/_components/SiteFooter";
 import { SimilarSeries } from "@/app/manga/[mangaId]/SimilarSeries";
+import { RatingStars } from "@/app/manga/[mangaId]/SeriesEngagement";
 
 export const dynamic = "force-dynamic";
 
@@ -167,6 +168,68 @@ const PREVIEW_STYLES = `
   background: rgba(255, 255, 255, 0.2);
   border-color: rgba(255, 255, 255, 0.5);
 }
+/* Save series — glass button beside the read CTA */
+.yume-detail .yd-save-wrap { display: inline-flex; flex-direction: column; gap: 6px; }
+.yume-detail .yd-save-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: 'Marcellus', serif;
+  font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+  padding: 12px 20px; border-radius: 999px;
+  color: #fff; cursor: pointer;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(6px);
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+.yume-detail .yd-save-btn:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-1px); }
+.yume-detail .yd-save-btn.is-saved {
+  background: rgba(212, 175, 90, 0.22);
+  border-color: var(--home-gold);
+  color: #fff6dc;
+}
+.yume-detail .yd-save-btn:disabled { opacity: 0.7; cursor: progress; }
+.yume-detail .yd-save-error { font-size: 12px; color: #ffd0da; }
+
+/* Star rating — sits under the info stats */
+.yume-detail .yd-rating {
+  margin-top: 20px; padding-top: 18px;
+  border-top: 1px solid var(--home-line);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+}
+.yume-detail .yd-rating-summary {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  color: var(--home-plum-soft); font-size: 13px;
+}
+.yume-detail .yd-rating-summary strong {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px; font-weight: 700; color: var(--home-plum);
+  font-variant-numeric: tabular-nums;
+}
+.yume-detail .yd-rating-icon { color: var(--home-gold); fill: var(--home-gold); align-self: center; }
+.yume-detail .yd-rating-mine { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.yume-detail .yd-rating-label {
+  font-family: 'Marcellus', serif; font-size: 11px;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--home-plum-soft);
+}
+.yume-detail .yd-rating-stars { display: inline-flex; gap: 2px; }
+.yume-detail .yd-star {
+  display: inline-flex; padding: 6px; border-radius: 999px;
+  background: none; border: 0; cursor: pointer;
+  color: var(--home-line-strong);
+  transition: color 0.15s, transform 0.15s;
+}
+.yume-detail .yd-star svg { fill: transparent; transition: fill 0.15s; }
+.yume-detail .yd-star.is-on { color: var(--home-gold); }
+.yume-detail .yd-star.is-on svg { fill: var(--home-gold); }
+.yume-detail .yd-star:hover { transform: scale(1.12); }
+.yume-detail .yd-star:focus-visible { outline: 2px solid var(--home-rose); outline-offset: 1px; }
+.yume-detail .yd-star:disabled { cursor: progress; }
+.yume-detail .yd-rating-note { font-size: 12px; color: var(--home-rose-deep); }
+@media (prefers-reduced-motion: reduce) {
+  .yume-detail .yd-star, .yume-detail .yd-save-btn { transition: none; }
+  .yume-detail .yd-star:hover, .yume-detail .yd-save-btn:hover { transform: none; }
+}
+
 
 /* ── Poster picker sheet ── */
 .yume-detail .yd-sheet-overlay {
@@ -747,6 +810,30 @@ export default async function MangaPreviewPage({
     notFound();
   }
 
+  const [ratingStats, myRating, myBookmark] = await Promise.all([
+    prisma.rating.aggregate({
+      where: { mangaId: manga.id },
+      _avg: { score: true },
+      _count: { _all: true },
+    }),
+    currentDbUser
+      ? prisma.rating.findUnique({
+          where: {
+            userId_mangaId: { userId: currentDbUser.id, mangaId: manga.id },
+          },
+          select: { score: true },
+        })
+      : null,
+    currentDbUser
+      ? prisma.bookmark.findUnique({
+          where: {
+            userId_mangaId: { userId: currentDbUser.id, mangaId: manga.id },
+          },
+          select: { id: true },
+        })
+      : null,
+  ]);
+
   // Per-user chapter read-state: which chapters are read (muted) and which one
   // was read most recently (dog-ear marker). Empty for logged-out visitors.
   const readingRows = currentDbUser
@@ -936,6 +1023,7 @@ export default async function MangaPreviewPage({
           initialPoster={initialPoster}
           firstChapterId={firstReadableChapter?.id ?? null}
           canChoosePoster={canChoosePoster}
+          isSaved={Boolean(myBookmark)}
         />
 
         {/* About + stats */}
@@ -967,6 +1055,12 @@ export default async function MangaPreviewPage({
                 <p className="yd-stat-value">{manga.artist ?? "Тодорхойгүй"}</p>
               </div>
             </div>
+            <RatingStars
+              mangaId={manga.id}
+              initialAverage={ratingStats._avg.score ?? 0}
+              initialCount={ratingStats._count._all}
+              initialScore={myRating?.score ?? null}
+            />
           </div>
         </section>
 

@@ -282,3 +282,125 @@ export async function deleteMangaCommentAction(
     };
   }
 }
+
+export type BookmarkResult = {
+  ok: boolean;
+  saved: boolean;
+  needsSignIn?: boolean;
+  message?: string;
+};
+
+/**
+ * Saves or un-saves a series for the signed-in reader. Saved series are what
+ * new-chapter notices go out to, so this is the reader's "follow" switch.
+ */
+export async function toggleBookmarkAction(
+  mangaId: string,
+): Promise<BookmarkResult> {
+  const user = await ensureDbUser();
+
+  if (!user) {
+    return { ok: false, saved: false, needsSignIn: true };
+  }
+
+  const cleanMangaId = mangaId.trim();
+
+  if (!cleanMangaId) {
+    return { ok: false, saved: false, message: "Цуврал олдсонгүй." };
+  }
+
+  try {
+    const existing = await prisma.bookmark.findUnique({
+      where: { userId_mangaId: { userId: user.id, mangaId: cleanMangaId } },
+      select: { id: true },
+    });
+
+    if (existing) {
+      await prisma.bookmark.delete({ where: { id: existing.id } });
+      revalidatePath(`/manga/${cleanMangaId}`);
+      return { ok: true, saved: false };
+    }
+
+    const manga = await prisma.manga.findUnique({
+      where: { id: cleanMangaId },
+      select: { id: true },
+    });
+
+    if (!manga) {
+      return { ok: false, saved: false, message: "Цуврал олдсонгүй." };
+    }
+
+    await prisma.bookmark.upsert({
+      where: { userId_mangaId: { userId: user.id, mangaId: cleanMangaId } },
+      create: { userId: user.id, mangaId: cleanMangaId },
+      update: {},
+    });
+    revalidatePath(`/manga/${cleanMangaId}`);
+    return { ok: true, saved: true };
+  } catch (error) {
+    console.error("toggleBookmarkAction failed", error);
+    return { ok: false, saved: false, message: "Хадгалж чадсангүй. Дахин оролдоно уу." };
+  }
+}
+
+export type RatingResult = {
+  ok: boolean;
+  needsSignIn?: boolean;
+  message?: string;
+  average?: number;
+  count?: number;
+  score?: number;
+};
+
+/** Sets the signed-in reader's 1–5 star score for a series. */
+export async function rateMangaAction(
+  mangaId: string,
+  score: number,
+): Promise<RatingResult> {
+  const user = await ensureDbUser();
+
+  if (!user) {
+    return { ok: false, needsSignIn: true };
+  }
+
+  const cleanMangaId = mangaId.trim();
+  const cleanScore = Math.round(Number(score));
+
+  if (!cleanMangaId || !Number.isFinite(cleanScore) || cleanScore < 1 || cleanScore > 5) {
+    return { ok: false, message: "Үнэлгээ 1-5 од байна." };
+  }
+
+  try {
+    const manga = await prisma.manga.findUnique({
+      where: { id: cleanMangaId },
+      select: { id: true },
+    });
+
+    if (!manga) {
+      return { ok: false, message: "Цуврал олдсонгүй." };
+    }
+
+    await prisma.rating.upsert({
+      where: { userId_mangaId: { userId: user.id, mangaId: cleanMangaId } },
+      create: { userId: user.id, mangaId: cleanMangaId, score: cleanScore },
+      update: { score: cleanScore },
+    });
+
+    const stats = await prisma.rating.aggregate({
+      where: { mangaId: cleanMangaId },
+      _avg: { score: true },
+      _count: { _all: true },
+    });
+
+    revalidatePath(`/manga/${cleanMangaId}`);
+    return {
+      ok: true,
+      score: cleanScore,
+      average: stats._avg.score ?? cleanScore,
+      count: stats._count._all,
+    };
+  } catch (error) {
+    console.error("rateMangaAction failed", error);
+    return { ok: false, message: "Үнэлж чадсангүй. Дахин оролдоно уу." };
+  }
+}
