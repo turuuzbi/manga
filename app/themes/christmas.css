@@ -352,6 +352,8 @@ html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"])
     .yume-detail .yd-btn,
     .yume-detail .yd-poster-check,
     .yume-detail .yd-sort-btn.active,
+    .yume-detail .yd-jump button,
+    .yume-detail .yd-more,
     .yume-detail .yd-avatar,
     .yume-profile .yp-active,
     .yume-profile .yp-btn-primary,

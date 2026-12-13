@@ -6,6 +6,9 @@
 export const authAppearance = {
   variables: {
     colorPrimary: "#c8a24c",
+    // Dark ink on the gold button: white on gold was hard to read.
+    colorPrimaryForeground: "#161009",
+    colorTextOnPrimaryBackground: "#161009",
     colorBackground: "#141019",
     colorText: "#f3ece4",
     colorTextSecondary: "rgba(243, 236, 228, 0.58)",
@@ -27,7 +30,7 @@ export const authAppearance = {
 
     socialButtons: "gap-2.5",
     socialButtonsBlockButton:
-      "rounded-xl border border-[#c8a24c]/25 bg-white/[0.04] text-[#f3ece4] transition hover:border-[#c8a24c]/55 hover:bg-white/[0.08] normal-case",
+      "rounded-xl border border-[#c8a24c]/45 bg-white/[0.06] text-[#f3ece4] transition hover:border-[#c8a24c]/55 hover:bg-white/[0.08] normal-case",
     socialButtonsBlockButtonText: "font-medium text-[#f3ece4]",
 
     dividerLine: "bg-[#c8a24c]/18",
@@ -42,7 +45,7 @@ export const authAppearance = {
       "text-[rgba(243,236,228,0.5)] hover:text-[#e4cd93]",
 
     formButtonPrimary:
-      "rounded-xl border-0 bg-gradient-to-r from-[#d8b56a] to-[#c8a24c] text-[#161009] font-semibold tracking-wide normal-case shadow-[0_12px_26px_-12px_rgba(200,162,76,0.85)] transition hover:brightness-108",
+      "rounded-xl border-0 bg-gradient-to-r from-[#d8b56a] to-[#c8a24c] !text-[#161009] font-semibold tracking-wide normal-case shadow-[0_12px_26px_-12px_rgba(200,162,76,0.85)] transition hover:brightness-108",
 
     footer: "bg-transparent",
     footerActionText: "text-[rgba(243,236,228,0.55)]",
