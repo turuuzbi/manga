@@ -38,6 +38,9 @@ export type ChapterListItem = {
 
 type SortOrder = "asc" | "desc";
 
+/** Rows shown before "Цааш үзэх"; each press shows this many more. */
+const PAGE_SIZE = 30;
+
 /** A run of chapter numbers that has no row of its own. */
 type ChapterGap = { from: number; to: number };
 
@@ -114,7 +117,12 @@ export function ChapterList({
   // "Сүүлээс" (newest first) stays one tap away.
   const [order, setOrder] = useState<SortOrder>("asc");
   const [confirming, setConfirming] = useState<ChapterListItem | null>(null);
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [jumpValue, setJumpValue] = useState("");
+  const [jumpError, setJumpError] = useState<string | null>(null);
   const router = useRouter();
+
+  const lastRead = items.find((item) => item.isLastRead) ?? null;
 
   const gaps = findChapterGaps(items);
   const missingCount = gaps.reduce(
@@ -142,6 +150,43 @@ export function ChapterList({
       ? right.sortKey - left.sortKey
       : left.sortKey - right.sortKey,
   );
+
+  const shownRows = rows.slice(0, visible);
+  const hiddenCount = rows.length - shownRows.length;
+
+  // Opens a chapter the way a tap on its row would, including the free-read
+  // confirmation, so the jump box never spends a free read silently.
+  function openChapter(chapter: ChapterListItem) {
+    if (chapter.spendsFreeRead && freeRemaining > 0) {
+      setConfirming(chapter);
+      return;
+    }
+
+    router.push(`/reader/${chapter.id}`);
+  }
+
+  function handleJump(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const target = Number(jumpValue.trim().replace(",", "."));
+
+    if (!jumpValue.trim() || !Number.isFinite(target)) {
+      setJumpError("Бүлгийн дугаар оруулна уу");
+      return;
+    }
+
+    const chapter = items.find((item) => item.chapterNumber === target);
+
+    if (!chapter) {
+      const inGap = gaps.some((gap) => target >= gap.from && target <= gap.to);
+      setJumpError(
+        inGap ? `Бүлэг ${target} засварт байна` : `Бүлэг ${target} олдсонгүй`,
+      );
+      return;
+    }
+
+    setJumpError(null);
+    openChapter(chapter);
+  }
 
   // Only intercept when the tap would actually cost the reader something; with
   // no free reads left the reader page shows the paywall as before.
@@ -176,7 +221,10 @@ export function ChapterList({
           <div className="yd-sort" role="group" aria-label="Бүлгийн эрэмбэ">
             <button
               type="button"
-              onClick={() => setOrder("asc")}
+              onClick={() => {
+                setOrder("asc");
+                setVisible(PAGE_SIZE);
+              }}
               aria-pressed={order === "asc"}
               className={`yd-sort-btn${order === "asc" ? " active" : ""}`}
             >
@@ -185,7 +233,10 @@ export function ChapterList({
             </button>
             <button
               type="button"
-              onClick={() => setOrder("desc")}
+              onClick={() => {
+                setOrder("desc");
+                setVisible(PAGE_SIZE);
+              }}
               aria-pressed={order === "desc"}
               className={`yd-sort-btn${order === "desc" ? " active" : ""}`}
             >
@@ -196,11 +247,51 @@ export function ChapterList({
         ) : null}
       </div>
 
+      {items.length > PAGE_SIZE || lastRead ? (
+        <div className="yd-chapter-tools">
+          {items.length > PAGE_SIZE ? (
+            <form className="yd-jump" onSubmit={handleJump}>
+              <label htmlFor="yd-jump-input" className="sr-only">
+                Бүлэг рүү очих
+              </label>
+              <input
+                id="yd-jump-input"
+                type="text"
+                inputMode="decimal"
+                placeholder="Бүлгийн дугаар"
+                value={jumpValue}
+                onChange={(event) => {
+                  setJumpValue(event.target.value);
+                  setJumpError(null);
+                }}
+              />
+              <button type="submit">Очих</button>
+            </form>
+          ) : null}
+          {lastRead ? (
+            <Link
+              href={`/reader/${lastRead.id}`}
+              prefetch={false}
+              onClick={(event) => handleChapterClick(event, lastRead)}
+              className="yd-resume"
+            >
+              <BookOpen size={14} />
+              Үргэлжлүүлэх · Бүлэг {lastRead.chapterNumber}
+            </Link>
+          ) : null}
+          {jumpError ? (
+            <p className="yd-jump-error" role="status">
+              {jumpError}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       {items.length === 0 ? (
         <div className="yd-empty">Одоогоор бүлэг алга</div>
       ) : (
-        <div className="grid gap-4">
-          {rows.map((row, index) => {
+        <div className="yd-chapter-grid">
+          {shownRows.map((row, index) => {
             const delay = { animationDelay: `${Math.min(index, 8) * 55}ms` };
 
             if (row.kind === "gap") {
@@ -314,6 +405,18 @@ export function ChapterList({
           })}
         </div>
       )}
+
+      {hiddenCount > 0 ? (
+        <div className="mt-6 flex justify-center">
+          <button
+            type="button"
+            className="yd-more"
+            onClick={() => setVisible((count) => count + PAGE_SIZE)}
+          >
+            Цааш үзэх ({hiddenCount})
+          </button>
+        </div>
+      ) : null}
 
       <FreeReadConfirm
         chapterNumber={confirming?.chapterNumber ?? null}

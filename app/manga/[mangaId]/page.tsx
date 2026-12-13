@@ -379,6 +379,46 @@ const PREVIEW_STYLES = `
   .yume-detail .yd-chapter-go { display: flex; }
 }
 
+/* ── Compact list: two columns on wide screens, shorter rows ── */
+.yume-detail .yd-chapter-grid { display: grid; gap: 12px; }
+@media (min-width: 1024px) {
+  .yume-detail .yd-chapter-grid { grid-template-columns: 1fr 1fr; }
+  .yume-detail .yd-chapter { grid-template-columns: 96px 1fr auto; }
+  .yume-detail .yd-chapter-thumb { min-height: 84px; }
+  .yume-detail .yd-chapter-body { padding: 10px 16px; }
+  .yume-detail .yd-chapter-title { font-size: 17px; }
+  .yume-detail .yd-chapter-meta { margin-top: 5px; }
+  .yume-detail .yd-chapter-go { padding: 0 16px; }
+}
+.yume-detail .yd-chapter-tools {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  margin: -12px 0 20px;
+}
+.yume-detail .yd-jump { display: inline-flex; align-items: stretch; }
+.yume-detail .yd-jump input {
+  width: 150px; padding: 8px 14px; font-size: 13px;
+  border: 1px solid var(--home-line-strong); border-right: none;
+  border-radius: 999px 0 0 999px;
+  background: var(--home-paper); color: var(--home-plum);
+}
+.yume-detail .yd-jump input:focus { outline: 2px solid var(--home-rose); outline-offset: 1px; }
+.yume-detail .yd-jump button,
+.yume-detail .yd-more {
+  font-family: 'Marcellus', serif; font-size: 11px; letter-spacing: 0.12em;
+  padding: 8px 16px; cursor: pointer; color: #fff; border: none;
+  background: linear-gradient(135deg, var(--home-rose) 0%, var(--home-rose-deep) 100%);
+}
+.yume-detail .yd-jump button { border-radius: 0 999px 999px 0; }
+.yume-detail .yd-more { border-radius: 999px; font-size: 13px; padding: 10px 26px; }
+.yume-detail .yd-resume {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 999px; font-size: 13px;
+  border: 1px solid var(--home-line-strong); background: var(--home-paper);
+  color: var(--home-rose-deep); text-decoration: none;
+}
+.yume-detail .yd-resume:hover { border-color: var(--home-rose); }
+.yume-detail .yd-jump-error { width: 100%; font-size: 12.5px; color: var(--home-rose-deep); }
+
 /* ── Read (visited) state ── */
 .yume-detail .yd-chapter.is-read { background: var(--home-paper-2); }
 .yume-detail .yd-chapter.is-read .yd-chapter-thumb img { opacity: 0.5; }
