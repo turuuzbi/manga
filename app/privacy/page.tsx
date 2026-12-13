@@ -14,30 +14,31 @@ const UPDATED = "2026 оны 12-р сарын 13";
 const STYLES = `
 .yume-privacy {
   min-height: 100vh; padding: 40px 16px 72px;
-  background: radial-gradient(1200px 600px at 20% -10%, rgba(200, 162, 76, 0.12), transparent 60%), #0e0b13;
-  color: rgba(243, 236, 228, 0.82);
+  color: var(--home-plum);
   font-size: 15px; line-height: 1.75;
 }
-.yume-privacy .yp-wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 28px; }
+.yume-privacy .yp-wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 22px; }
 .yume-privacy .yp-back {
   display: inline-flex; align-items: center; gap: 6px; width: fit-content;
   font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
-  color: #e4cd93; text-decoration: none;
+  color: var(--home-plum-soft); text-decoration: none;
+  transition: color 0.2s;
 }
-.yume-privacy .yp-back:hover { color: #f6e3c4; }
-.yume-privacy h1 { margin: 0; font-size: 32px; line-height: 1.2; font-weight: 700; color: #f3ece4; }
-.yume-privacy .yp-updated { margin: 6px 0 0; font-size: 13px; color: rgba(243, 236, 228, 0.5); }
+.yume-privacy .yp-back:hover { color: var(--home-rose-deep); }
+.yume-privacy h1 { margin: 0; font-size: 32px; line-height: 1.2; font-weight: 700; color: var(--home-plum); }
+.yume-privacy .yp-updated { margin: 6px 0 0; font-size: 13px; color: var(--home-plum-soft); }
 .yume-privacy section {
   border-radius: 20px; padding: 20px 22px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(200, 162, 76, 0.22);
+  background: color-mix(in srgb, var(--home-paper) 92%, transparent);
+  border: 1px solid var(--home-line);
+  box-shadow: 0 16px 36px -28px var(--home-shadow-strong);
 }
-.yume-privacy h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; color: #e4cd93; }
+.yume-privacy h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; color: var(--home-rose-deep); }
 .yume-privacy p { margin: 0 0 10px; }
 .yume-privacy p:last-child { margin-bottom: 0; }
 .yume-privacy ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
-.yume-privacy a { color: #e4cd93; }
-.yume-privacy strong { color: #f3ece4; font-weight: 600; }
+.yume-privacy a { color: var(--home-rose-deep); text-underline-offset: 3px; }
+.yume-privacy strong { color: var(--home-plum); font-weight: 600; }
 `;
 
 /**
@@ -48,7 +49,7 @@ const STYLES = `
  */
 export default function PrivacyPage() {
   return (
-    <main className="yume-privacy">
+    <main className="yume-surface yume-privacy">
       <style>{STYLES}</style>
       <div className="yp-wrap">
         <Link href="/" className="yp-back">
