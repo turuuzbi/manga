@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -18,6 +20,7 @@ import { DetailHero } from "@/app/manga/[mangaId]/DetailHero";
 import { CommentsSection } from "@/app/manga/[mangaId]/CommentsSection";
 import { MangaTopNav } from "@/app/_components/MangaTopNav";
 import { ChristmasFrame } from "@/app/_components/ChristmasFrame";
+import { SITE_NAME, metaDescription } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -540,6 +543,60 @@ type MangaPreviewPageProps = {
     mangaId: string;
   }>;
 };
+
+// What link previews (Facebook, Messenger, search results) show for a series.
+// Cached per request, so it is one small read on top of the page's own query.
+const loadMangaMeta = cache((mangaId: string) =>
+  prisma.manga.findUnique({
+    where: { id: mangaId },
+    select: {
+      mangaName: true,
+      description: true,
+      defaultPoster: true,
+      detailCoverImage: true,
+      coverImage: true,
+    },
+  }),
+);
+
+export async function generateMetadata({
+  params,
+}: MangaPreviewPageProps): Promise<Metadata> {
+  const { mangaId } = await params;
+  const manga = await loadMangaMeta(mangaId);
+
+  if (!manga) {
+    return { title: SITE_NAME };
+  }
+
+  const title = `${manga.mangaName} — ${SITE_NAME}`;
+  const description =
+    metaDescription(manga.description) ??
+    `${manga.mangaName} мангаг Монгол хэл дээр уншаарай.`;
+  const image =
+    manga.defaultPoster ?? manga.detailCoverImage ?? manga.coverImage ?? undefined;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/manga/${mangaId}` },
+    openGraph: {
+      type: "article",
+      siteName: SITE_NAME,
+      locale: "mn_MN",
+      title,
+      description,
+      url: `/manga/${mangaId}`,
+      images: image ? [{ url: image, alt: manga.mangaName }] : undefined,
+    },
+    twitter: {
+      card: image ? "summary_large_image" : "summary",
+      title,
+      description,
+      images: image ? [image] : undefined,
+    },
+  };
+}
 
 function formatStatusLabel(status: string) {
   return STATUS_LABELS[status] ?? status.replaceAll("_", " ");

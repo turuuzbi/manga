@@ -10,6 +10,7 @@ import {
 } from "@/lib/theme";
 import { USER_BG_STORAGE_KEY } from "@/lib/news-client";
 import { NewsNotifier } from "@/app/_components/NewsNotifier";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 /**
@@ -28,8 +29,17 @@ const display = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: "ЮҮМЭ Орчуулагч",
-  description: "Монгол хэл дээрх манга, манхва унших сан.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "mn_MN",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    images: ["/yume-logo.jpeg"],
+  },
 };
 
 /**
@@ -48,7 +58,7 @@ export default function RootLayout({
       afterSignOutUrl="/"
       localization={mongolianLocalization as never}
     >
-      <html lang="en" className={display.variable} suppressHydrationWarning>
+      <html lang="mn" className={display.variable} suppressHydrationWarning>
         <body className="antialiased">
           {/* Runs before paint so the saved theme is on <html> for the first
               frame — otherwise the page flashes light before hydration. The
