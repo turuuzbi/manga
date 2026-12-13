@@ -321,6 +321,73 @@ function ReaderPageImage({
   );
 }
 
+/**
+ * A thin line along the very top of the reader that fills as the chapter is
+ * read: by scroll position in the scroll view, by page in the tap view. It
+ * stays put when the header slides away, so the reader always sees how far
+ * they are. Moved with a transform, without re-rendering the reader.
+ */
+function ReadingProgress({
+  mode,
+  pagedValue,
+}: {
+  mode: ReaderMode;
+  pagedValue: number;
+}) {
+  const barRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) {
+      return;
+    }
+
+    if (mode !== "scroll") {
+      bar.style.transform = `scaleX(${Math.min(Math.max(pagedValue, 0), 1)})`;
+      return;
+    }
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const root = document.documentElement;
+      const max = root.scrollHeight - window.innerHeight;
+      const value = max > 0 ? window.scrollY / max : 0;
+      bar.style.transform = `scaleX(${Math.min(Math.max(value, 0), 1)})`;
+    };
+    const onScroll = () => {
+      if (!frame) {
+        frame = window.requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+      }
+    };
+  }, [mode, pagedValue]);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] bg-white/5"
+    >
+      <div
+        ref={barRef}
+        className="h-full origin-left bg-gradient-to-r from-[#e7c98a] via-[#d27d9c] to-[#b93d61] shadow-[0_0_8px_rgba(210,125,156,0.7)] transition-transform duration-150 ease-out motion-reduce:transition-none"
+        style={{ transform: "scaleX(0)" }}
+      />
+    </div>
+  );
+}
+
 export function ReaderExperience({
   manga,
   chapter,
@@ -565,6 +632,10 @@ export function ReaderExperience({
   return (
     <div className="min-h-screen bg-[#050505] text-zinc-100">
       <div className="fixed inset-0 bg-[radial-gradient(circle_at_top,rgba(249,115,22,0.08),transparent_28%),radial-gradient(circle_at_bottom,rgba(56,189,248,0.08),transparent_24%)]" />
+      <ReadingProgress
+        mode={readerMode}
+        pagedValue={pages.length > 0 ? Math.min(currentPage + 1, pages.length) / pages.length : 0}
+      />
 
       <header
         className={`fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-black/72 backdrop-blur-xl transition-transform duration-300 ${
