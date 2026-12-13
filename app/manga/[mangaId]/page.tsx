@@ -989,7 +989,7 @@ export default async function MangaPreviewPage({
           genreIds={manga.genres.map((entry) => entry.genreId)}
         />
       </main>
-      <SiteFooter />
+      <SiteFooter shareTitle={manga.mangaName} />
     </div>
   );
 }

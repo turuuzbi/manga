@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Instagram } from "lucide-react";
 import { SCHEDULE_HREF } from "@/lib/schedule";
+import { FloatingActions } from "@/app/_components/FloatingActions";
 
 const INSTAGRAM_HANDLE = "yume_orchuulagch";
 
@@ -55,10 +56,15 @@ const FOOTER_STYLES = `
 }
 `;
 
-/** The links row at the bottom of the reading pages. */
-export function SiteFooter() {
+/**
+ * The links row at the bottom of the reading pages, with the floating
+ * back-to-top button (and, given `shareTitle`, the share button) that goes
+ * with them.
+ */
+export function SiteFooter({ shareTitle }: { shareTitle?: string } = {}) {
   return (
     <footer className="yume-footer">
+      <FloatingActions shareTitle={shareTitle} />
       <style>{FOOTER_STYLES}</style>
       <div className="yume-footer-inner">
         <div>
