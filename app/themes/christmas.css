@@ -210,6 +210,16 @@ html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"])[
   .christmas-frame .af-corner {
     display: none;
   }
+  /* On phones the holly sits right behind the "Нүүр" back link; a soft cream
+     pill keeps the link readable over the art. */
+  html[data-theme="christmas"] :is(.yl-back, .yd-back, .ys-back, .yu-back, .yp-back, .yn-back, .ysub-back) {
+    display: inline-flex;
+    width: fit-content;
+    padding: 4px 10px 4px 6px;
+    border-radius: 999px;
+    background: rgba(253, 250, 242, 0.9);
+    box-shadow: 0 0 0 1px var(--christmas-line);
+  }
 }
 
 @media (min-width: 769px) {

@@ -73,6 +73,12 @@ const AUTH_STYLES = `
   color: #f3ece4;
 }
 .yume-auth * { box-sizing: border-box; }
+/* Clerk caps its card at 25rem; let it fill the column so it sits centred on phones. */
+.yume-auth .cl-rootBox,
+.yume-auth .cl-cardBox {
+  width: 100%;
+  max-width: 100%;
+}
 
 .yume-auth .ya-glow {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;

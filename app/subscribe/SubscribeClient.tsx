@@ -53,7 +53,7 @@ export function SubscribeClient({
     <div className="relative z-10 mx-auto w-full max-w-3xl px-4 pb-20 pt-8 sm:px-6">
       <Link
         href="/"
-        className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] transition"
+        className="ysub-back inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] transition"
         style={{ color: "var(--home-plum-soft)" }}
       >
         <ArrowLeft size={15} />

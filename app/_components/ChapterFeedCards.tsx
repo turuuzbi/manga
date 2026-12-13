@@ -109,7 +109,7 @@ function ChapterCard({
       prefetch={false}
       onClick={(event) => onOpen(event, card)}
       className="yume-card"
-      aria-label={`${card.mangaTitle} — Ch. ${card.chapterNumber}`}
+      aria-label={`${card.mangaTitle} — Бүлэг ${card.chapterNumber}`}
     >
       <div className="yume-poster">
         <span className={`yume-status${STATUS_MODIFIER[card.status]}`}>
