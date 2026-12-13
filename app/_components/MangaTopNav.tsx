@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Crown, ImageIcon, Menu, Moon, Search, Shield, Snowflake, Sun, X } from "lucide-react";
+import { Crown, ImageIcon, Menu, Moon, Shield, Snowflake, Sun, X } from "lucide-react";
 import { useNewsState } from "@/app/_components/NewsNotifier";
 import {
   SignInButton,
@@ -23,6 +23,7 @@ import {
   type Theme,
 } from "@/lib/theme";
 import { thumb } from "@/lib/thumb";
+import { SearchSuggest } from "@/app/_components/SearchSuggest";
 
 /** The button shows the theme it will switch *to*, so the icon is the destination. */
 const THEME_ICON: Record<Theme, typeof Sun> = {
@@ -251,34 +252,16 @@ export function MangaTopNav({
           {renderThemeButton()}
 
           {showSearch ? (
-            <form
-              action="/manga"
-              role="search"
+            <SearchSuggest
+              placeholder={searchPlaceholder}
               className="relative hidden items-center lg:flex"
-            >
-              <Search
-                size={13}
-                style={{
-                  position: "absolute",
-                  left: 12,
-                  color: "var(--manga-muted-2)",
-                  pointerEvents: "none",
-                }}
-              />
-              <input
-                type="search"
-                name="q"
-                aria-label="Хайх"
-                placeholder={searchPlaceholder}
-                onFocus={() => setSearchFocused(true)}
-                onBlur={() => setSearchFocused(false)}
-                className="yu-search"
-                style={{
-                  width: searchFocused ? 220 : 160,
-                  transition: "width 0.25s",
-                }}
-              />
-            </form>
+              inputClassName="yu-search"
+              inputStyle={{
+                width: searchFocused ? 240 : 160,
+                transition: "width 0.25s",
+              }}
+              onFocusChange={setSearchFocused}
+            />
           ) : null}
 
           <SignedIn>
@@ -462,25 +445,12 @@ export function MangaTopNav({
           </Link>
 
           {showSearch ? (
-            <form action="/manga" role="search" className="relative">
-              <Search
-                size={13}
-                style={{
-                  position: "absolute",
-                  left: 12,
-                  top: 12,
-                  color: "var(--manga-muted-2)",
-                  pointerEvents: "none",
-                }}
-              />
-              <input
-                type="search"
-                name="q"
-                aria-label="Хайх"
-                placeholder={searchPlaceholder}
-                className="yu-search w-full"
-              />
-            </form>
+            <SearchSuggest
+              placeholder={searchPlaceholder}
+              className="relative"
+              inputClassName="yu-search w-full"
+              iconTop={12}
+            />
           ) : null}
 
           <div className="flex items-center justify-between gap-3">

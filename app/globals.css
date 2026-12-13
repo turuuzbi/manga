@@ -559,3 +559,49 @@ html[data-user-bg] body .yume-home {
     background: color-mix(in srgb, var(--home-gold, #c8a24c) 12%, transparent);
   }
 }
+
+/* ── Live search suggestions (top bar) ── */
+.yu-suggest { position: relative; }
+.yu-suggest-panel {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 70;
+  width: min(360px, calc(100vw - 32px));
+  padding: 6px;
+  border-radius: 18px;
+  border: 2px solid var(--manga-border);
+  background: var(--manga-paper);
+  color: var(--manga-text);
+  box-shadow: 0 22px 44px -18px rgba(40, 18, 30, 0.45);
+}
+.yu-suggest-panel ul { list-style: none; margin: 0; padding: 0; }
+.yu-suggest-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 7px 8px; border-radius: 12px;
+  color: inherit; text-decoration: none;
+}
+.yu-suggest-item.is-active,
+.yu-suggest-item:focus-visible { background: color-mix(in srgb, var(--manga-accent) 14%, transparent); outline: none; }
+.yu-suggest-cover {
+  flex: none; width: 38px; height: 52px; border-radius: 8px; overflow: hidden;
+  background: color-mix(in srgb, var(--manga-accent) 12%, var(--manga-paper));
+}
+.yu-suggest-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.yu-suggest-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.yu-suggest-title {
+  font-size: 13.5px; font-weight: 700; line-height: 1.25;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.yu-suggest-meta {
+  font-size: 11.5px; color: var(--manga-muted-2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.yu-suggest-empty { margin: 0; padding: 12px 10px; font-size: 12.5px; color: var(--manga-muted-2); }
+.yu-suggest-all {
+  display: block; width: 100%; margin-top: 4px; padding: 10px;
+  border: 0; border-top: 1px solid var(--manga-border); border-radius: 0 0 12px 12px;
+  background: none; color: var(--manga-accent);
+  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left;
+}
+.yu-suggest-all:hover { text-decoration: underline; }
+@media (max-width: 1023px) {
+  .yu-suggest-panel { left: 0; right: 0; width: auto; }
+}
