@@ -136,6 +136,13 @@ const AUTH_STYLES = `
 }
 .yume-auth .cl-socialButtonsBlockButton { position: relative; }
 .yume-auth .cl-socialButtonsBlockButtonText { font-size: 14px; }
+/* Keep the card's text light. The seasonal skin colours every heading dark,
+   and Clerk's own styles outrank the appearance classes, so set it here. */
+.yume-auth .cl-card .cl-headerTitle,
+.yume-auth .cl-socialButtonsBlockButton,
+.yume-auth .cl-socialButtonsBlockButtonText {
+  color: #f3ece4;
+}
 .yume-auth .cl-dividerRow { margin: 20px 0; }
 .yume-auth .cl-footer { border-top: 1px solid rgba(200, 162, 76, 0.16); }
 `;
