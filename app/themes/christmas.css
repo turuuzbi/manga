@@ -224,8 +224,11 @@ html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"])[
     border-radius: 3px;
   }
 
+  /* Sized to the empty margin beside the 1216px content column, so the berries
+     never sit on top of the breadcrumb, headings or edge cards. On screens
+     too narrow to have a margin (under 1400px) only the gold rule shows. */
   .christmas-frame .af-corner {
-    width: clamp(150px, 14vw, 230px);
+    width: clamp(110px, calc((100vw - 1216px) / 2 + 20px), 230px);
     background-size: 100% 100%;
     opacity: 0.95;
   }
@@ -265,6 +268,12 @@ html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"])[
       url("/themes/christmas/corner-br.avif") type("image/avif"),
       url("/themes/christmas/corner-br.webp") type("image/webp")
     );
+  }
+
+  @media (max-width: 1399px) {
+    .christmas-frame .af-corner {
+      display: none;
+    }
   }
 
   /* The sun band closes the page: anchored to the end of the document (the
