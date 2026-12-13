@@ -52,7 +52,12 @@ export function AuthLayout({
           <p className="ya-subtitle">{subtitle}</p>
         </section>
 
-        <div className="w-full">{children}</div>
+        <div className="w-full">
+          {children}
+          <p className="ya-legal">
+            <Link href="/privacy">Нууцлалын бодлого</Link>
+          </p>
+        </div>
       </div>
     </main>
   );
@@ -84,6 +89,11 @@ const AUTH_STYLES = `
   transition: color 0.2s, transform 0.2s;
 }
 .yume-auth .ya-back:hover { color: #e4cd93; transform: translateX(-2px); }
+.yume-auth .ya-legal {
+  margin: 14px 0 0; text-align: center;
+  font-size: 12px; line-height: 1.6; color: rgba(243, 236, 228, 0.5);
+}
+.yume-auth .ya-legal a { color: #e4cd93; text-decoration: underline; text-underline-offset: 3px; }
 
 .yume-auth .ya-logo {
   height: 108px; width: auto;
