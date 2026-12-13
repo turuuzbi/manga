@@ -143,107 +143,6 @@ export type ScheduleItem = {
   imageUrl: string | null;
 };
 
-type MangaImages = {
-  defaultPoster: string | null;
-  homeCoverImage: string | null;
-  coverImage: string | null;
-  detailCoverImage: string | null;
-};
-
-function mangaImage(manga: MangaImages | null | undefined): string | null {
-  return (
-    manga?.defaultPoster ??
-    manga?.homeCoverImage ??
-    manga?.coverImage ??
-    manga?.detailCoverImage ??
-    null
-  );
-}
-
-function emptyWeek(): Map<number, ScheduleItem[]> {
-  return new Map<number, ScheduleItem[]>(WEEKDAYS.map((day) => [day, []]));
-}
-
-function sortWeek(week: Map<number, ScheduleItem[]>) {
-  // Within a day, by title, so the order does not depend on save order.
-  for (const items of week.values()) {
-    items.sort((left, right) => left.title.localeCompare(right.title, "mn"));
-  }
-}
-
-/** How far back the guessed schedule looks. */
-const GUESS_WINDOW_DAYS = 60;
-/** A weekday counts for a series once it had at least this many chapters… */
-const GUESS_MIN_CHAPTERS = 2;
-/** …and at least this share of the series' chapters in the window. */
-const GUESS_MIN_SHARE = 0.25;
-
-/**
- * When the admin has not filled in a schedule, guess one from when chapters
- * actually came out: for every series still running, the Ulaanbaatar weekdays
- * that carried a fair share of its chapters in the last two months.
- */
-async function guessWeek(): Promise<Map<number, ScheduleItem[]>> {
-  const since = new Date(Date.now() - GUESS_WINDOW_DAYS * 24 * 60 * 60 * 1000);
-  const chapters = await prisma.chapter.findMany({
-    where: {
-      publishedAt: { gte: since, lte: new Date() },
-      manga: { status: { in: ["ONGOING", "CATCHING_UP"] } },
-    },
-    select: {
-      publishedAt: true,
-      manga: {
-        select: {
-          id: true,
-          mangaName: true,
-          defaultPoster: true,
-          homeCoverImage: true,
-          coverImage: true,
-          detailCoverImage: true,
-        },
-      },
-    },
-  });
-
-  const bySeries = new Map<
-    string,
-    { manga: (typeof chapters)[number]["manga"]; days: Map<number, number>; total: number }
-  >();
-
-  for (const chapter of chapters) {
-    const entry = bySeries.get(chapter.manga.id) ?? {
-      manga: chapter.manga,
-      days: new Map<number, number>(),
-      total: 0,
-    };
-    const weekday = scheduleTodayWeekday(chapter.publishedAt);
-    entry.days.set(weekday, (entry.days.get(weekday) ?? 0) + 1);
-    entry.total += 1;
-    bySeries.set(chapter.manga.id, entry);
-  }
-
-  const week = emptyWeek();
-
-  for (const { manga, days, total } of bySeries.values()) {
-    const item: ScheduleItem = {
-      id: `guess-${manga.id}`,
-      title: manga.mangaName,
-      note: null,
-      mangaId: manga.id,
-      imageUrl: mangaImage(manga),
-    };
-
-    for (const [weekday, count] of days) {
-      if (count >= GUESS_MIN_CHAPTERS && count / total >= GUESS_MIN_SHARE) {
-        week.get(weekday)?.push(item);
-      }
-    }
-  }
-
-  sortWeek(week);
-  return week;
-}
-
 /** The schedule's series grouped by weekday (1 = Monday … 7 = Sunday). */
 async function loadWeek(): Promise<Map<number, ScheduleItem[]>> {
   const entries = await prisma.weeklyScheduleEntry.findMany({
@@ -265,7 +164,7 @@ async function loadWeek(): Promise<Map<number, ScheduleItem[]>> {
     },
   });
 
-  const week = emptyWeek();
+  const week = new Map<number, ScheduleItem[]>(WEEKDAYS.map((day) => [day, []]));
 
   for (const entry of entries) {
     const title = entry.manga?.mangaName ?? entry.customTitle?.trim();
@@ -280,7 +179,12 @@ async function loadWeek(): Promise<Map<number, ScheduleItem[]>> {
       title,
       note: entry.note,
       mangaId: entry.manga?.id ?? null,
-      imageUrl: mangaImage(entry.manga),
+      imageUrl:
+        entry.manga?.defaultPoster ??
+        entry.manga?.homeCoverImage ??
+        entry.manga?.coverImage ??
+        entry.manga?.detailCoverImage ??
+        null,
     };
 
     for (const weekday of normalizeWeekdays(entry.weekdays)) {
@@ -288,7 +192,11 @@ async function loadWeek(): Promise<Map<number, ScheduleItem[]>> {
     }
   }
 
-  sortWeek(week);
+  // Within a day, by title, so the order does not depend on save order.
+  for (const items of week.values()) {
+    items.sort((left, right) => left.title.localeCompare(right.title, "mn"));
+  }
+
   return week;
 }
 
@@ -331,16 +239,8 @@ function ScheduleEntryCard({ item }: { item: ScheduleItem }) {
  * settled in the browser (ScheduleDay).
  */
 export async function SchedulePage() {
-  const hasItems = (days: Map<number, ScheduleItem[]>) =>
-    [...days.values()].some((items) => items.length > 0);
-
-  // The admin's schedule wins; with none saved, the one guessed from releases.
-  let week = await loadWeek();
-  const guessed = !hasItems(week);
-  if (guessed) {
-    week = await guessWeek();
-  }
-  const hasEntries = hasItems(week);
+  const week = await loadWeek();
+  const hasEntries = [...week.values()].some((items) => items.length > 0);
   const today = scheduleTodayWeekday();
 
   return (
@@ -369,9 +269,7 @@ export async function SchedulePage() {
             {/* Weekdays can read like a promise; say plainly that chapters
                 still go out by hand. */}
             <p className="ys-note -mt-2 mb-6">
-              {guessed
-                ? "Сүүлийн 2 сард бүлэг гарсан өдрүүдээр гаргав. Өдөр нь өөрчлөгдөж болно."
-                : "Хуваарийг өдөр бүр биш, гараар гаргана."}
+              Хуваарийг өдөр бүр биш, гараар гаргана.
             </p>
           </div>
 
