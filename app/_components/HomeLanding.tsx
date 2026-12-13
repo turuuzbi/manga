@@ -24,6 +24,7 @@ import { thumb } from "@/lib/thumb";
 
 /** Cards in "Бүх манга" on the homepage: two rows of five on desktop. */
 const HOME_ALL_LIMIT = 10;
+const HOME_GENRE_LIMIT = 8;
 
 interface GenreFilter {
   name: string;
@@ -340,11 +341,25 @@ export function HomeLanding({
   premiumDaysLeft = null,
 }: HomeLandingProps) {
   const [activeGenre, setActiveGenre] = useState<string | null>(null);
+  const [showAllGenres, setShowAllGenres] = useState(false);
 
   const dynamicGenreFilters =
     genreFilters.length > 0
       ? genreFilters
       : getGenreFiltersFromSeries(allManga);
+  // Biggest genres first; the rest open behind one button so the row stays
+  // short. The chosen genre always stays visible.
+  const genresBySize = [...dynamicGenreFilters].sort(
+    (left, right) =>
+      right.mangaCount - left.mangaCount || left.name.localeCompare(right.name),
+  );
+  const hiddenGenreCount = Math.max(0, genresBySize.length - HOME_GENRE_LIMIT);
+  const shownGenres = showAllGenres
+    ? genresBySize
+    : genresBySize.filter(
+        (genre, index) =>
+          index < HOME_GENRE_LIMIT || genre.name === activeGenre,
+      );
   const filteredManga = activeGenre
     ? allManga.filter((manga) => manga.genres.includes(activeGenre))
     : allManga;
@@ -459,10 +474,7 @@ export function HomeLanding({
               viewAllHref="/manga"
             />
 
-            <div
-              className="mb-9 flex flex-nowrap gap-2 overflow-x-auto pb-2"
-              style={{ scrollbarWidth: "none" }}
-            >
+            <div className="mb-9 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setActiveGenre(null)}
@@ -470,7 +482,7 @@ export function HomeLanding({
               >
                 Бүгд
               </button>
-              {dynamicGenreFilters.map((genre) => (
+              {shownGenres.map((genre) => (
                 <button
                   key={genre.name}
                   type="button"
@@ -486,6 +498,16 @@ export function HomeLanding({
                   {genre.name}
                 </button>
               ))}
+              {hiddenGenreCount > 0 && (
+                <button
+                  type="button"
+                  aria-expanded={showAllGenres}
+                  onClick={() => setShowAllGenres((open) => !open)}
+                  className="yume-pill"
+                >
+                  {showAllGenres ? "Хураах" : `Бусад төрөл (+${hiddenGenreCount})`}
+                </button>
+              )}
             </div>
 
             {filteredManga.length > 0 ? (
