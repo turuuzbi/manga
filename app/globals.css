@@ -515,3 +515,47 @@ html[data-user-bg] body .yume-home {
   right: -2px;
   pointer-events: none;
 }
+
+/* ─── Cover loading shimmer ──────────────────────────────────────────────────
+   While a lazy cover downloads, its box shows a soft light sweeping across
+   instead of a flat empty tile. The sweep sits behind the picture, so the
+   cover simply covers it once it arrives. Only boxes that hold a picture get
+   it; the "no cover" placeholders stay as they are. Moved with transform, so
+   a page full of cards stays smooth on phones. */
+:is(.yume-poster, .ys-thumb, .yd-chapter-thumb, .ycr-cover):has(> img:not(.badge)) {
+  position: relative;
+  isolation: isolate;
+}
+:is(.yume-poster, .ys-thumb, .yd-chapter-thumb, .ycr-cover):has(> img:not(.badge))::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in srgb, var(--home-gold, #c8a24c) 22%, transparent) 42%,
+    color-mix(in srgb, #fff 26%, transparent) 50%,
+    color-mix(in srgb, var(--home-gold, #c8a24c) 22%, transparent) 58%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+  animation: yume-cover-shimmer 1.6s ease-in-out infinite;
+}
+:is(.yume-poster, .ys-thumb, .yd-chapter-thumb, .ycr-cover) > img {
+  position: relative;
+  z-index: 1;
+}
+/* The poster's thin inner ring stays on top of the picture. */
+.yume-poster::after { z-index: 2; }
+@keyframes yume-cover-shimmer {
+  to { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.yume-poster, .ys-thumb, .yd-chapter-thumb, .ycr-cover):has(> img:not(.badge))::before {
+    animation: none;
+    transform: none;
+    background: color-mix(in srgb, var(--home-gold, #c8a24c) 12%, transparent);
+  }
+}
