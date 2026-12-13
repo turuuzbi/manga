@@ -16,6 +16,7 @@ import {
   FreeReadConfirm,
   isModifiedClick,
 } from "@/app/_components/FreeReadConfirm";
+import { thumb } from "@/lib/thumb";
 
 export type ChapterListItem = {
   id: string;
@@ -273,12 +274,14 @@ export function ChapterList({
                   />
                 ) : chapter.coverImage ? (
                   <img
-                    src={chapter.coverImage}
+                    src={thumb(chapter.coverImage, 256)}
+                    loading="lazy"
                     alt={`Бүлэг ${chapter.chapterNumber}`}
                   />
                 ) : chapter.fallbackThumb ? (
                   <img
-                    src={chapter.fallbackThumb}
+                    src={thumb(chapter.fallbackThumb, 256)}
+                    loading="lazy"
                     alt={`Бүлэг ${chapter.chapterNumber}`}
                   />
                 ) : (

@@ -5,7 +5,7 @@ import { authAppearance } from "@/lib/clerk-auth-ui";
 export default function SignUpPage() {
   return (
     <AuthLayout
-      eyebrow="New reader"
+      eyebrow="Шинэ уншигч"
       title={["MANGA", "CLUB"]}
       subtitle="Бүртгэлээ үүсгээд шинэ бүлгүүд, хадгалсан цувралууд, уншлагын явцаа нэг дороос удирдаарай."
     >

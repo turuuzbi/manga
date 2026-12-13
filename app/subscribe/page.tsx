@@ -9,6 +9,7 @@ import {
 import { AppAccountDock } from "@/app/_components/AppAccountDock";
 import { ChristmasFrame } from "@/app/_components/ChristmasFrame";
 import { SubscribeClient } from "@/app/subscribe/SubscribeClient";
+import { formatDateDots } from "@/lib/relative-time";
 
 export const dynamic = "force-dynamic";
 
@@ -57,7 +58,7 @@ export default async function SubscribePage({
         initialPlan={initialPlan}
         isPremium={isPremium(user, now)}
         premiumUntilLabel={
-          user?.premiumUntil ? user.premiumUntil.toLocaleDateString() : null
+          user?.premiumUntil ? formatDateDots(user.premiumUntil) : null
         }
         // Shown so the reader sends the admin the exact address the grant form
         // searches for, whichever provider they signed up with.

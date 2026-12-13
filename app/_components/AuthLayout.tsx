@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { thumb } from "@/lib/thumb";
 
 /**
  * Shared shell for the sign-in and sign-up screens. Dark ink + gold, taken from
@@ -33,7 +34,7 @@ export function AuthLayout({
           </Link>
 
           <img
-            src="/yume-logo.jpeg"
+            src={thumb("/yume-logo.jpeg", 384)}
             alt="ЮҮМЭ Орчуулагч"
             width={1688}
             height={2048}

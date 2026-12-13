@@ -22,6 +22,7 @@ import {
   readAppliedTheme,
   type Theme,
 } from "@/lib/theme";
+import { thumb } from "@/lib/thumb";
 
 /** The button shows the theme it will switch *to*, so the icon is the destination. */
 const THEME_ICON: Record<Theme, typeof Sun> = {
@@ -180,7 +181,7 @@ export function MangaTopNav({
           aria-label="ЮҮМЭ Орчуулагч — Нүүр"
         >
           <img
-            src="/yume-logo.jpeg"
+            src={thumb("/yume-logo.jpeg", 128)}
             alt="ЮҮМЭ Орчуулагч"
             width={1688}
             height={2048}
@@ -327,10 +328,10 @@ export function MangaTopNav({
           <SignedOut>
             <div className="hidden items-center gap-2 lg:flex">
               <SignInButton>
-                <button className="yu-btn yu-btn-paper">Sign In</button>
+                <button className="yu-btn yu-btn-paper">Нэвтрэх</button>
               </SignInButton>
               <SignUpButton>
-                <button className="yu-btn yu-btn-ink">Join Free</button>
+                <button className="yu-btn yu-btn-ink">Бүртгүүлэх</button>
               </SignUpButton>
             </div>
           </SignedOut>
@@ -525,10 +526,10 @@ export function MangaTopNav({
           <SignedOut>
             <div className="flex gap-3 pt-1">
               <SignInButton>
-                <button className="yu-btn yu-btn-paper">Sign In</button>
+                <button className="yu-btn yu-btn-paper">Нэвтрэх</button>
               </SignInButton>
               <SignUpButton>
-                <button className="yu-btn yu-btn-ink">Join Free</button>
+                <button className="yu-btn yu-btn-ink">Бүртгүүлэх</button>
               </SignUpButton>
             </div>
           </SignedOut>

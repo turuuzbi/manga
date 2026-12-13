@@ -14,6 +14,7 @@ import {
   YUME_CARD_STYLES,
 } from "@/app/_components/MangaPosterCard";
 import { ScheduleDay } from "@/app/schedule/ScheduleDay";
+import { thumb } from "@/lib/thumb";
 
 const SCHEDULE_STYLES = `
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Marcellus&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap');
@@ -204,7 +205,7 @@ function ScheduleEntryCard({ item }: { item: ScheduleItem }) {
       <span className="ys-thumb">
         {item.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={item.imageUrl} alt="" loading="lazy" />
+          <img src={thumb(item.imageUrl, 256)} alt="" loading="lazy" />
         ) : (
           <CalendarDays size={20} />
         )}

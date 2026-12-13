@@ -645,7 +645,7 @@ export function ReaderExperience({
           onClick={toggleChrome}
         >
           <div className="mx-3 mb-4 flex items-center justify-between rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-zinc-400 sm:mx-0">
-            <span>Vertical Scroll</span>
+            <span>Доош гүйлгэх</span>
             <span>{pageLabel}</span>
           </div>
 

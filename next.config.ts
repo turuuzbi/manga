@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  images: {
+    // Card covers and chapter thumbnails go through the optimizer (lib/thumb).
+    remotePatterns: [{ protocol: "https", hostname: "yumeimg.com" }],
+    // Uploads keep their URL for life, so one resized copy can be reused for
+    // a month instead of being made again every few hours.
+    minimumCacheTTL: 2678400,
+  },
   experimental: {
     serverActions: {
       // No image bytes go through Server Actions any more: admin uploads go

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BookOpen, ChevronRight, Sparkles, Star } from "lucide-react";
+import { thumb } from "@/lib/thumb";
 
 export type MangaStatusValue =
   | "ONGOING"
@@ -305,13 +306,13 @@ export function MangaPosterCard({
           </span>
         ) : null}
         {manga.coverUrl ? (
-          <img src={manga.coverUrl} alt={manga.title} loading="lazy" />
+          <img src={thumb(manga.coverUrl, 384)} alt={manga.title} loading="lazy" />
         ) : (
           <div className="yume-poster-empty">
             <BookOpen size={30} />
           </div>
         )}
-        <span className="yume-chip">Ch. {manga.latestChapter || 0}</span>
+        <span className="yume-chip">Бүлэг {manga.latestChapter || 0}</span>
       </div>
       <p className="yume-card-genre">{getGenreLabel(manga, activeGenre)}</p>
       <h4

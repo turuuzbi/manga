@@ -21,6 +21,7 @@ import { CommentsSection } from "@/app/manga/[mangaId]/CommentsSection";
 import { MangaTopNav } from "@/app/_components/MangaTopNav";
 import { ChristmasFrame } from "@/app/_components/ChristmasFrame";
 import { SITE_NAME, metaDescription } from "@/lib/site";
+import { formatDateDots } from "@/lib/relative-time";
 
 export const dynamic = "force-dynamic";
 
@@ -769,7 +770,7 @@ export default async function MangaPreviewPage({
     coverImage: chapter.coverImage,
     fallbackThumb: fallbackPageByChapter.get(chapter.id) ?? null,
     pageCount: chapter._count.pages,
-    publishedLabel: `${chapter.publishedAt.toLocaleDateString()}-нд оруулав`,
+    publishedLabel: `${formatDateDots(chapter.publishedAt)}-нд оруулав`,
     isRead: readChapterIds.has(chapter.id),
     isLastRead: chapter.id === lastReadChapterId,
     // Premium readers never see the lock; everyone else does, including
@@ -831,8 +832,8 @@ export default async function MangaPreviewPage({
   const rangeLabel =
     firstNum !== null && lastNum !== null
       ? firstNum === lastNum
-        ? `Ch. ${lastNum}`
-        : `Ch. ${firstNum}–${lastNum}`
+        ? `Бүлэг ${lastNum}`
+        : `Бүлэг ${firstNum}–${lastNum}`
       : "—";
 
   return (

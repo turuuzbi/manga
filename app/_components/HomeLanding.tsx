@@ -20,6 +20,7 @@ import {
 import type { ChapterFeedCard } from "@/lib/chapter-feed";
 import { RecentCommentsCarousel } from "@/app/_components/comments/RecentCommentsCarousel";
 import type { RecentCommentCard } from "@/lib/comment-rules";
+import { thumb } from "@/lib/thumb";
 
 interface GenreFilter {
   name: string;
@@ -606,7 +607,7 @@ function ContinueReadingShelf({
           >
             <div className="yume-poster">
               {item.coverUrl ? (
-                <img src={item.coverUrl} alt={item.title} loading="lazy" />
+                <img src={thumb(item.coverUrl, 384)} alt={item.title} loading="lazy" />
               ) : (
                 <div className="yume-poster-empty">
                   <BookOpen size={30} />

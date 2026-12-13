@@ -10,6 +10,7 @@ import {
   getUserDisplayName,
   getUserInitial,
 } from "@/lib/community";
+import { formatDateDots } from "@/lib/relative-time";
 
 export const dynamic = "force-dynamic";
 
@@ -104,13 +105,13 @@ export default async function UserProfilePage({
 
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#8a6a57]">
-                    Reader Profile
+                    Уншигчийн профайл
                   </p>
                   <h1 className="mt-2 text-3xl font-semibold text-[#1a1108]">
                     {displayName}
                   </h1>
                   <p className="mt-2 text-sm text-[#6f5c50]">
-                    Member since {user.createdAt.toLocaleDateString()}
+                    Бүртгүүлсэн: {formatDateDots(user.createdAt)}
                   </p>
                 </div>
               </div>
@@ -132,7 +133,7 @@ export default async function UserProfilePage({
                   {user.comments.length === 0 ? (
                     <EmptyBlock
                       icon={<MessageCircleMore size={18} />}
-                      title="No comments yet"
+                      title="Сэтгэгдэл алга"
                       copy="Once this reader posts on a manga page, their recent comments will show up here."
                     />
                   ) : (
@@ -176,8 +177,8 @@ export default async function UserProfilePage({
                   {user.bookmarks.length === 0 ? (
                     <EmptyBlock
                       icon={<BookMarked size={18} />}
-                      title="No bookmarks yet"
-                      copy="Bookmarked manga will show up here so other readers can see what they follow."
+                      title="Хадгалсан цуврал алга"
+                      copy="Хадгалсан цувралууд энд харагдана."
                     />
                   ) : (
                     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

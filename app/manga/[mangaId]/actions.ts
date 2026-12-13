@@ -26,7 +26,7 @@ export async function setPosterChoiceAction(
     const user = await ensureDbUser();
 
     if (!user) {
-      return { ok: false, message: "Sign in to choose a poster." };
+      return { ok: false, message: "Постер сонгохын тулд нэвтэрнэ үү." };
     }
 
     const cleanMangaId = mangaId.trim();
@@ -125,7 +125,7 @@ export async function createMangaCommentAction(
     if (!user) {
       return {
         ok: false,
-        message: "Sign in to leave a comment.",
+        message: "Сэтгэгдэл бичихийн тулд нэвтэрнэ үү.",
       };
     }
 
@@ -225,7 +225,7 @@ export async function deleteMangaCommentAction(
     if (!user) {
       return {
         ok: false,
-        message: "Sign in to delete your comment.",
+        message: "Сэтгэгдлээ устгахын тулд нэвтэрнэ үү.",
       };
     }
 

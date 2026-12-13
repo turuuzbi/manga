@@ -10,6 +10,7 @@ import {
   RECENT_COMMENTS_STYLES,
 } from "@/app/_components/comments/comment-styles";
 import type { RecentCommentCard } from "@/lib/comment-rules";
+import { thumb } from "@/lib/thumb";
 
 const GAP = 14;
 
@@ -166,7 +167,7 @@ function CommentCard({
         {item.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={item.coverUrl}
+            src={thumb(item.coverUrl, 256)}
             alt=""
             loading="lazy"
             className={hidden ? "is-blurred" : undefined}

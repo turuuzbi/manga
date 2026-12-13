@@ -5,7 +5,7 @@ import { authAppearance } from "@/lib/clerk-auth-ui";
 export default function SignInPage() {
   return (
     <AuthLayout
-      eyebrow="Welcome back"
+      eyebrow="Тавтай морил"
       title={["READ", "NOW"]}
       subtitle="Бүртгэлдээ нэвтэрч уншиж байсан бүлгээсээ үргэлжлүүлээрэй."
     >

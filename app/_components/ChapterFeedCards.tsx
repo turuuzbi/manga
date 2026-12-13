@@ -14,6 +14,7 @@ import {
   formatFontFamily,
 } from "@/app/_components/MangaPosterCard";
 import type { ChapterFeedCard, ViewerFeedFlags } from "@/lib/chapter-feed";
+import { thumb } from "@/lib/thumb";
 
 const STATUS_MODIFIER: Record<ChapterFeedCard["status"], string> = {
   ONGOING: "",
@@ -117,7 +118,7 @@ function ChapterCard({
         {card.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={card.imageUrl}
+            src={thumb(card.imageUrl, 384)}
             alt=""
             loading="lazy"
             style={card.imagePosition === "top" ? { objectPosition: "top" } : undefined}
@@ -131,7 +132,7 @@ function ChapterCard({
           {card.isPaywalled ? (
             <Lock size={10} className="yume-chip-lock" aria-label="Зөвхөн багцтай" />
           ) : null}
-          Ch. {card.chapterNumber}
+          Бүлэг {card.chapterNumber}
         </span>
       </div>
       <p className="yume-card-genre">{card.genre}</p>

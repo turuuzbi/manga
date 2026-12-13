@@ -44,3 +44,15 @@ export function formatRelativeMn(date: Date, now: Date = new Date()): string {
 export function formatDateMn(date: Date): string {
   return dateFormat.format(date);
 }
+
+const dotDateParts = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Ulaanbaatar",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** Short date as used across the site, e.g. "2026.12.13" (Ulaanbaatar time). */
+export function formatDateDots(date: Date): string {
+  return dotDateParts.format(date).replaceAll("-", ".");
+}
