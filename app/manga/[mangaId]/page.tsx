@@ -57,12 +57,19 @@ const PREVIEW_STYLES = `
   position: relative;
   border-radius: 26px;
   overflow: hidden;
-  min-height: clamp(380px, 54vw, 540px);
   border: 1px solid var(--home-line-strong);
   box-shadow: 0 30px 60px -28px var(--home-shadow-strong);
   background: var(--home-paper-2);
 }
-.yume-detail .yd-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* The cover is shown whole beside the title; the same picture, blurred, fills
+   the band behind it. */
+.yume-detail .yd-hero-img {
+  position: absolute; inset: -40px;
+  width: calc(100% + 80px); height: calc(100% + 80px);
+  object-fit: cover;
+  filter: blur(28px) saturate(1.1);
+  transform: scale(1.05);
+}
 .yume-detail .yd-hero-empty {
   position: absolute; inset: 0;
   background:
@@ -74,14 +81,24 @@ const PREVIEW_STYLES = `
 }
 .yume-detail .yd-hero-overlay { position: absolute; inset: 0; background: var(--home-overlay); }
 .yume-detail .yd-hero-body {
-  position: absolute; inset: 0; z-index: 2;
-  display: flex; flex-direction: column; justify-content: flex-end;
-  padding: clamp(22px, 4vw, 48px);
+  position: relative; z-index: 2;
+  display: flex; align-items: flex-end; gap: clamp(24px, 3.5vw, 44px);
+  padding: clamp(22px, 3.6vw, 44px);
 }
+.yume-detail .yd-hero-poster {
+  flex: none;
+  width: clamp(170px, 18vw, 230px);
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.7);
+}
+.yume-detail .yd-hero-text { min-width: 0; display: flex; flex-direction: column; }
 .yume-detail .yd-hero-eyebrow { color: var(--home-gold-soft); }
 .yume-detail .yd-hero .yd-title {
   color: #fff;
-  font-size: clamp(2.4rem, 6.4vw, 4.6rem);
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
   text-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
   max-width: 18ch; margin-top: 14px;
 }
@@ -563,11 +580,18 @@ const PREVIEW_STYLES = `
     width: 100vw;
     margin-left: calc(50% - 50vw);
     margin-right: calc(50% - 50vw);
-    min-height: 62vh;
     border: none;
     border-radius: 0;
     box-shadow: none;
   }
+  /* Cover on top, title and buttons under it; room left for the header that
+     floats over the hero. */
+  .yume-detail .yd-hero-body {
+    flex-direction: column; align-items: flex-start; gap: 18px;
+    padding: 92px 20px 28px;
+  }
+  .yume-detail .yd-hero-poster { width: clamp(120px, 34vw, 170px); border-radius: 12px; }
+  .yume-detail .yd-hero .yd-title { margin-top: 10px; }
 }
 `;
 

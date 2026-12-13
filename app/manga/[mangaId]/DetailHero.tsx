@@ -102,7 +102,7 @@ export function DetailHero({
   return (
     <section className="motion-ink-up motion-ink-up-delay-1 yd-hero">
       {heroCover ? (
-        <img src={heroCover} alt={mangaName} className="yd-hero-img" />
+        <img src={heroCover} alt="" aria-hidden="true" className="yd-hero-img" />
       ) : (
         <div className="yd-hero-empty">
           <Sparkles size={42} />
@@ -110,6 +110,10 @@ export function DetailHero({
       )}
       <div className="yd-hero-overlay" />
       <div className="yd-hero-body">
+        {heroCover ? (
+          <img src={heroCover} alt={mangaName} className="yd-hero-poster" />
+        ) : null}
+        <div className="yd-hero-text">
         <span className="yd-eyebrow yd-hero-eyebrow">
           <Sparkles size={13} />
           {statusLabel}
@@ -150,6 +154,7 @@ export function DetailHero({
               Постер сонгох
             </button>
           ) : null}
+        </div>
         </div>
       </div>
 
