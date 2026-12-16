@@ -1,4 +1,4 @@
-import { type Metadata } from "next";
+import { type Metadata, type Viewport } from "next";
 import { Cormorant_Garamond } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { mongolianLocalization } from "@/lib/clerk-auth-ui";
@@ -40,6 +40,16 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: ["/yume-logo.jpeg"],
   },
+  // Home-screen app on iPhone (the manifest covers Android and desktop).
+  appleWebApp: {
+    capable: true,
+    title: "ЮҮМЭ",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#e8637e",
 };
 
 /**

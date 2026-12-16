@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Instagram } from "lucide-react";
 import { SCHEDULE_HREF } from "@/lib/schedule";
 import { FloatingActions } from "@/app/_components/FloatingActions";
+import { InstallAppButton } from "@/app/_components/InstallAppButton";
 
 const INSTAGRAM_HANDLE = "yume_orchuulagch";
 
@@ -55,6 +56,25 @@ const FOOTER_STYLES = `
 .yume-footer a.yume-footer-social:focus-visible {
   border-color: var(--home-rose); color: var(--home-rose-deep);
 }
+.yume-footer-end { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.yume-install { position: relative; }
+.yume-footer .yume-install-btn {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 7px 13px; border-radius: 999px; border: 1px solid transparent;
+  font: inherit; font-size: 13px; font-weight: 600; color: #fff;
+  background: linear-gradient(135deg, #e8637e, #b8405c);
+}
+.yume-install-help {
+  position: absolute; right: 0; bottom: calc(100% + 10px); width: 250px;
+  padding: 14px 30px 14px 14px; border-radius: 16px;
+  border: 1px solid var(--home-line-strong); background: var(--home-paper);
+  box-shadow: 0 16px 40px rgba(60, 30, 50, 0.18);
+  font-size: 13px; line-height: 1.6; color: var(--home-plum);
+}
+.yume-install-close {
+  position: absolute; top: 8px; right: 8px; border: 0; background: none;
+  color: var(--home-plum-soft); cursor: pointer;
+}
 `;
 
 /**
@@ -85,6 +105,8 @@ export function SiteFooter({ shareTitle }: { shareTitle?: string } = {}) {
           ))}
         </nav>
 
+        <div className="yume-footer-end">
+        <InstallAppButton />
         <a
           href={`https://instagram.com/${INSTAGRAM_HANDLE}`}
           target="_blank"
@@ -93,6 +115,7 @@ export function SiteFooter({ shareTitle }: { shareTitle?: string } = {}) {
         >
           <Instagram size={15} aria-hidden="true" />@{INSTAGRAM_HANDLE}
         </a>
+        </div>
       </div>
     </footer>
   );

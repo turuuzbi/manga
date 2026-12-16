@@ -21,6 +21,7 @@ export const config = {
     "/reader/:path*", // sign-in gate and the free/paid reading rules
     "/subscribe/:path*",
     "/profile/:path*",
+    "/library/:path*", // the reader's own shelves
     "/admin/:path*",
     "/users/:path*",
     "/sign-in/:path*",
