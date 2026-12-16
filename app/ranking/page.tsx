@@ -89,9 +89,10 @@ async function orderedMangas(ids: string[]) {
     select: mangaSelect,
   });
   const byId = new Map(rows.map((row) => [row.id, row]));
-  return ids
-    .map((id) => byId.get(id))
-    .filter((row): row is MangaRow => Boolean(row));
+  return ids.flatMap((id): MangaRow[] => {
+    const row = byId.get(id);
+    return row ? [row] : [];
+  });
 }
 
 async function computeRanking(period: Period): Promise<RankedSeries[]> {
