@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Crown, ImageIcon, Menu, Moon, Shield, Snowflake, Sun, X } from "lucide-react";
+import { BookMarked, Crown, ImageIcon, Menu, Moon, Shield, Snowflake, Sun, X } from "lucide-react";
 import { useNewsState } from "@/app/_components/NewsNotifier";
 import {
   SignInButton,
@@ -282,6 +282,22 @@ export function MangaTopNav({
                 </Link>
               ) : null}
 
+              <Link
+                href="/library"
+                aria-label="Миний сан"
+                title="Миний сан"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-full border-2 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] transition hover:-translate-x-px hover:-translate-y-px"
+                style={{
+                  borderColor: "var(--manga-border)",
+                  background: "var(--manga-paper)",
+                  color: "var(--manga-text)",
+                  boxShadow: "2px 2px 0 var(--manga-shadow)",
+                }}
+              >
+                <BookMarked size={14} />
+                <span className="hidden xl:inline">Миний сан</span>
+              </Link>
+
               <UserButton
                 showName={false}
                 appearance={{
@@ -379,6 +395,20 @@ export function MangaTopNav({
           ))}
 
           <SignedIn>
+            <Link
+              href="/library"
+              onClick={() => setMobileMenuOpen(false)}
+              className="inline-flex items-center gap-2"
+              style={{
+                fontSize: 14,
+                fontWeight: 700,
+                color: "var(--manga-muted)",
+                textDecoration: "none",
+              }}
+            >
+              <BookMarked size={15} />
+              Миний сан
+            </Link>
             <Link
               href="/profile"
               onClick={() => setMobileMenuOpen(false)}
