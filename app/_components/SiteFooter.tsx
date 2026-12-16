@@ -8,6 +8,7 @@ const INSTAGRAM_HANDLE = "yume_orchuulagch";
 const FOOTER_LINKS = [
   { label: "Сан", href: "/manga" },
   { label: "Сүүлийн шинэчлэл", href: "/updates" },
+  { label: "Шилдэг", href: "/ranking" },
   { label: "Мэдээ", href: "/news" },
   { label: "Хуваарь", href: SCHEDULE_HREF },
   { label: "Багц", href: "/subscribe" },

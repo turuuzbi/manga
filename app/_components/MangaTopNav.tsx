@@ -42,6 +42,7 @@ export const NEWS_HREF = "/news";
 const defaultLinks: NavLink[] = [
   { label: "Онцлох", href: "/#featured" },
   { label: "Сан", href: "/manga" },
+  { label: "Шилдэг", href: "/ranking" },
   { label: "Мэдээ", href: NEWS_HREF },
   { label: "Хуваарь", href: SCHEDULE_HREF },
 ];
