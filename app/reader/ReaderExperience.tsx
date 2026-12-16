@@ -24,6 +24,13 @@ import {
   isModifiedClick,
 } from "@/app/_components/FreeReadConfirm";
 import { FREE_CHAPTERS_PER_DAY } from "@/lib/plans";
+import {
+  READER_BACKGROUNDS,
+  READER_WIDTHS,
+  ReaderDimmer,
+  ReaderSettingsButton,
+  useReaderPrefs,
+} from "@/app/reader/ReaderSettings";
 
 type ReaderMode = "scroll" | "paged";
 
@@ -403,6 +410,10 @@ export function ReaderExperience({
     readSavedReaderMode,
     () => "scroll",
   );
+  const prefs = useReaderPrefs();
+  const pageBackground = READER_BACKGROUNDS[prefs.background];
+  const scrollWidth = READER_WIDTHS[prefs.width];
+  const pagedWidth = prefs.width === "normal" ? "72rem" : READER_WIDTHS[prefs.width];
   const [currentPage, setCurrentPage] = useState(0);
   const [showChrome, setShowChrome] = useState(true);
   const [confirming, setConfirming] = useState<ReaderNeighbourChapter | null>(
@@ -630,7 +641,11 @@ export function ReaderExperience({
   }
 
   return (
-    <div className="min-h-screen bg-[#050505] text-zinc-100">
+    <div
+      className="min-h-screen text-zinc-100 transition-colors"
+      style={{ backgroundColor: pageBackground }}
+    >
+      <ReaderDimmer brightness={prefs.brightness} />
       <div className="fixed inset-0 bg-[radial-gradient(circle_at_top,rgba(249,115,22,0.08),transparent_28%),radial-gradient(circle_at_bottom,rgba(56,189,248,0.08),transparent_24%)]" />
       <ReadingProgress
         mode={readerMode}
@@ -681,7 +696,9 @@ export function ReaderExperience({
             ) : null}
           </div>
 
-          <div className="flex w-full items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 p-1 md:w-auto md:shrink-0 md:justify-start">
+          <div className="flex w-full items-center gap-2 md:w-auto md:shrink-0">
+          <ReaderSettingsButton prefs={prefs} />
+          <div className="flex flex-1 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 p-1 md:flex-none md:justify-start">
             <button
               type="button"
               onClick={() => saveReaderMode("scroll")}
@@ -707,12 +724,14 @@ export function ReaderExperience({
               <span className="hidden sm:inline">Tap</span>
             </button>
           </div>
+          </div>
         </div>
       </header>
 
       {readerMode === "scroll" ? (
         <main
-          className="relative z-10 mx-auto flex min-h-screen w-full max-w-4xl flex-col px-0 pb-40 pt-20 sm:pt-24"
+          className="relative z-10 mx-auto flex min-h-screen w-full flex-col px-0 pb-40 pt-20 transition-[max-width] sm:pt-24"
+          style={{ maxWidth: scrollWidth }}
           onClick={toggleChrome}
         >
           <div className="mx-3 mb-4 flex items-center justify-between rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-zinc-400 sm:mx-0">
@@ -728,7 +747,8 @@ export function ReaderExperience({
                   pageRefs.current[index] = node;
                 }}
                 data-page-index={index}
-                className="overflow-hidden bg-black"
+                className="overflow-hidden"
+                style={{ backgroundColor: pageBackground }}
               >
                 <ReaderPageImage
                   page={page}
@@ -741,7 +761,7 @@ export function ReaderExperience({
             ))}
           </div>
 
-          <div className="mx-auto mt-0 w-full max-w-4xl bg-[#1a1a1d] px-6 py-10 text-center shadow-[0_-10px_30px_rgba(0,0,0,0.25)]">
+          <div className="mx-auto mt-0 w-full bg-[#1a1a1d] px-6 py-10 text-center shadow-[0_-10px_30px_rgba(0,0,0,0.25)]">
             {chapterEnd}
           </div>
         </main>
@@ -765,7 +785,10 @@ export function ReaderExperience({
               </div>
             </div>
           ) : (
-          <div className="relative flex h-[calc(100vh-7.5rem)] w-full max-w-6xl items-center justify-center overflow-hidden bg-black shadow-[0_26px_90px_rgba(0,0,0,0.45)]">
+          <div
+            className="relative flex h-[calc(100vh-7.5rem)] w-full items-center justify-center overflow-hidden shadow-[0_26px_90px_rgba(0,0,0,0.45)]"
+            style={{ maxWidth: pagedWidth, backgroundColor: pageBackground }}
+          >
             <button
               type="button"
               onClick={goPreviousPage}
