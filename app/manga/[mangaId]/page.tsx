@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Prisma } from "@prisma/client";
 import prisma from "@/lib/db";
+import { CATALOG_TAG } from "@/lib/catalog-cache";
 import { ensureDbUser } from "@/lib/auth";
 import {
   isPremium,
@@ -684,26 +685,60 @@ type MangaPreviewPageProps = {
   }>;
 };
 
-// What link previews (Facebook, Messenger, search results) show for a series.
-// Cached per request, so it is one small read on top of the page's own query.
-const loadMangaMeta = cache((mangaId: string) =>
-  prisma.manga.findUnique({
-    where: { id: mangaId },
-    select: {
-      mangaName: true,
-      description: true,
-      defaultPoster: true,
-      detailCoverImage: true,
-      coverImage: true,
+const USER_SELECT = {
+  select: {
+    id: true,
+    username: true,
+    email: true,
+    avatarUrl: true,
+  },
+} as const;
+
+// The series' shared data (the same for every visitor) is cached for two
+// minutes and dropped at once when an admin edits a series, so most visits
+// never wake the database for it. Dates come back from the cache as strings.
+const loadSeriesCore = (mangaId: string) =>
+  unstable_cache(
+    async () => {
+      const row = await prisma.manga.findUnique({
+        where: { id: mangaId },
+        include: {
+          genres: { include: { genre: { select: { id: true, name: true } } } },
+          chapters: {
+            orderBy: { chapterNumber: "desc" },
+            select: {
+              id: true,
+              chapterNumber: true,
+              title: true,
+              coverImage: true,
+              badgeImage: true,
+              badgeScale: true,
+              publishedAt: true,
+              _count: { select: { pages: true } },
+            },
+          },
+        },
+      });
+      if (!row) return null;
+      return {
+        ...row,
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
+        chapters: row.chapters.map((chapter) => ({
+          ...chapter,
+          publishedAt: chapter.publishedAt.toISOString(),
+        })),
+      };
     },
-  }),
-);
+    ["series-core-v1", mangaId],
+    { revalidate: 120, tags: [CATALOG_TAG] },
+  )();
 
 export async function generateMetadata({
   params,
 }: MangaPreviewPageProps): Promise<Metadata> {
   const { mangaId } = await params;
-  const manga = await loadMangaMeta(mangaId);
+  const manga = await loadSeriesCore(mangaId);
 
   if (!manga) {
     return { title: SITE_NAME };
@@ -748,77 +783,35 @@ export default async function MangaPreviewPage({
   const { mangaId } = await params;
   const currentDbUser = await ensureDbUser();
 
-  const manga = await prisma.manga.findUnique({
-    where: {
-      id: mangaId,
-    },
-    include: {
-      genres: {
-        include: {
-          genre: true,
+  const [core, comments] = await Promise.all([
+    loadSeriesCore(mangaId),
+    // Series comments only, and live so a new comment shows at once. Chapter
+    // comments live on the chapter's end screen (chapterId set).
+    prisma.comment.findMany({
+      where: { mangaId, parentId: null, chapterId: null },
+      orderBy: { createdAt: "desc" },
+      include: {
+        user: USER_SELECT,
+        replies: {
+          orderBy: { createdAt: "asc" },
+          include: { user: USER_SELECT },
         },
       },
-      chapters: {
-        orderBy: {
-          chapterNumber: "desc",
-        },
-        select: {
-          id: true,
-          chapterNumber: true,
-          title: true,
-          coverImage: true,
-          badgeImage: true,
-          badgeScale: true,
-          publishedAt: true,
-          _count: {
-            select: {
-              pages: true,
-            },
-          },
-        },
-      },
-      // Series comments only; chapter comments live on the chapter's end
-      // screen (chapterId set).
-      comments: {
-        where: {
-          parentId: null,
-          chapterId: null,
-        },
-        orderBy: {
-          createdAt: "desc",
-        },
-        include: {
-          user: {
-            select: {
-              id: true,
-              username: true,
-              email: true,
-              avatarUrl: true,
-            },
-          },
-          replies: {
-            orderBy: {
-              createdAt: "asc",
-            },
-            include: {
-              user: {
-                select: {
-                  id: true,
-                  username: true,
-                  email: true,
-                  avatarUrl: true,
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-  });
+    }),
+  ]);
 
-  if (!manga) {
+  if (!core) {
     notFound();
   }
+
+  const manga = {
+    ...core,
+    chapters: core.chapters.map((chapter) => ({
+      ...chapter,
+      publishedAt: new Date(chapter.publishedAt),
+    })),
+    comments,
+  };
 
   const [ratingStats, myRating, myBookmark] = await Promise.all([
     prisma.rating.aggregate({

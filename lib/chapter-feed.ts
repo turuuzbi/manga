@@ -1,4 +1,6 @@
 import { Prisma } from "@prisma/client";
+import { unstable_cache } from "next/cache";
+import { CATALOG_TAG } from "@/lib/catalog-cache";
 import prisma from "@/lib/db";
 import { isPremium, resolvePaywalledChapters } from "@/lib/plans";
 import {
@@ -52,17 +54,14 @@ function publishedWhere(now: Date): Prisma.ChapterWhereInput {
   return { publishedAt: { lte: now }, pages: { some: {} } };
 }
 
-export async function loadChapterFeed({
-  skip = 0,
-  take,
-  viewer,
-}: {
-  skip?: number;
-  take: number;
-  viewer: { id: string; premiumUntil: Date | null } | null;
-}): Promise<ChapterFeed> {
-  const now = new Date();
-  const where = publishedWhere(now);
+/**
+ * The part of the feed that is the same for every reader: which chapters, in
+ * what order, and which sit behind the paywall. Cached for a minute so the
+ * homepage does not query it on every visit; admin changes expire it at once
+ * (CATALOG_TAG). A scheduled chapter can therefore appear up to a minute late.
+ */
+async function loadFeedBaseUncached(skip: number, take: number) {
+  const where = publishedWhere(new Date());
 
   const [chapters, total] = await Promise.all([
     prisma.chapter.findMany({
@@ -98,12 +97,45 @@ export async function loadChapterFeed({
     prisma.chapter.count({ where }),
   ]);
 
+  const paywalledChapterIds = await findPaywalledChapterIds(
+    chapters.map((chapter) => chapter.id),
+  );
+
+  return {
+    // unstable_cache stores JSON: keep the date as a string on purpose.
+    chapters: chapters.map((chapter) => ({
+      ...chapter,
+      publishedAt: chapter.publishedAt.toISOString(),
+    })),
+    total,
+    paywalledChapterIds: [...paywalledChapterIds],
+  };
+}
+
+const loadFeedBase = unstable_cache(loadFeedBaseUncached, ["chapter-feed-base-v1"], {
+  revalidate: 60,
+  tags: [CATALOG_TAG],
+});
+
+export async function loadChapterFeed({
+  skip = 0,
+  take,
+  viewer,
+}: {
+  skip?: number;
+  take: number;
+  viewer: { id: string; premiumUntil: Date | null } | null;
+}): Promise<ChapterFeed> {
+  const now = new Date();
+  const base = await loadFeedBase(skip, take);
+  const { chapters, total } = base;
+
   if (chapters.length === 0) {
     return { cards: [], total, freeRemaining: 0 };
   }
 
   const chapterIds = chapters.map((chapter) => chapter.id);
-  const paywalledChapterIds = await findPaywalledChapterIds(chapterIds);
+  const paywalledChapterIds = new Set(base.paywalledChapterIds);
   const flags = await getViewerFeedFlags(viewer, chapterIds, paywalledChapterIds);
   const spendIds = new Set(flags.spendIds);
   const viewerIsPremium = flags.premium;
@@ -116,6 +148,7 @@ export async function loadChapterFeed({
       chapter.manga.homeCoverImage ??
       chapter.manga.coverImage ??
       null;
+    const publishedAt = new Date(chapter.publishedAt);
 
     return {
       chapterId: chapter.id,
@@ -127,8 +160,8 @@ export async function loadChapterFeed({
       genre: chapter.manga.genres[0]?.genre.name ?? "Манга",
       imageUrl: chapter.coverImage ?? firstPage ?? poster,
       imagePosition: !chapter.coverImage && firstPage ? "top" : "center",
-      timeLabel: formatRelativeMn(chapter.publishedAt, now),
-      publishedAt: chapter.publishedAt.toISOString(),
+      timeLabel: formatRelativeMn(publishedAt, now),
+      publishedAt: chapter.publishedAt,
       isPaywalled: !viewerIsPremium && paywalledChapterIds.has(chapter.id),
       spendsFreeRead: spendIds.has(chapter.id),
     };

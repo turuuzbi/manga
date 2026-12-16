@@ -1,4 +1,5 @@
 import prisma from "@/lib/db";
+import { loadGenreFilters, loadHomeMangas, type HomeManga } from "@/lib/catalog-cache";
 import { HomeLanding } from "@/app/_components/HomeLanding";
 import { getCurrentDbUser } from "@/lib/auth";
 import { loadChapterFeed } from "@/lib/chapter-feed";
@@ -11,38 +12,7 @@ const HOME_CHAPTER_FEED_SIZE = 10;
 
 export const dynamic = "force-dynamic";
 
-type MangaWithMeta = Awaited<ReturnType<typeof loadMangas>>[number];
-
-function loadMangas() {
-  return prisma.manga.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
-    include: {
-      chapters: {
-        orderBy: {
-          publishedAt: "desc",
-        },
-        take: 1,
-        select: {
-          id: true,
-          chapterNumber: true,
-          publishedAt: true,
-        },
-      },
-      genres: {
-        include: {
-          genre: true,
-        },
-      },
-      _count: {
-        select: {
-          chapters: true,
-        },
-      },
-    },
-  });
-}
+type MangaWithMeta = HomeManga;
 
 function toSeries(manga: MangaWithMeta) {
   return {
@@ -59,7 +29,8 @@ function toSeries(manga: MangaWithMeta) {
 }
 
 function latestPublishedAt(manga: MangaWithMeta) {
-  return manga.chapters[0]?.publishedAt?.getTime() ?? 0;
+  const latest = manga.chapters[0]?.publishedAt;
+  return latest ? Date.parse(latest) : 0;
 }
 
 // The manga this user has read, most-recently-read first (one entry per manga).
@@ -106,27 +77,9 @@ async function loadContinueReading(userId: string) {
 export default async function HomePage() {
   const [currentUser, mangas, genreFilters] = await Promise.all([
     getCurrentDbUser(),
-    loadMangas(),
-    prisma.genre.findMany({
-      // Only tags something is actually filed under. Admin writes prune empty
-      // genres, but filtering here means a stale row can never reach a reader
-      // even in the window before that runs.
-      where: {
-        mangas: {
-          some: {},
-        },
-      },
-      orderBy: {
-        name: "asc",
-      },
-      include: {
-        _count: {
-          select: {
-            mangas: true,
-          },
-        },
-      },
-    }),
+    // Cached for everyone (lib/catalog-cache), not queried per visit.
+    loadHomeMangas(),
+    loadGenreFilters(),
   ]);
 
   const [continueReading, chapterFeed, recentComments] = await Promise.all([
@@ -219,10 +172,7 @@ export default async function HomePage() {
       promoSlots={promoSlots}
       completed={completed.slice(0, 12).map(toSeries)}
       allManga={mangas.map(toSeries)}
-      genreFilters={genreFilters.map((genre) => ({
-        name: genre.name,
-        mangaCount: genre._count.mangas,
-      }))}
+      genreFilters={genreFilters}
     />
   );
 }

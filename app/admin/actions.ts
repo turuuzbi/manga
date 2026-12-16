@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CATALOG_TAG } from "@/lib/catalog-cache";
 import { requireAdminUser } from "@/lib/auth";
 import {
   ensureBrowserSafeImage,
@@ -97,6 +98,8 @@ async function pruneOrphanGenres() {
  * also what makes a new chapter appear there at once.
  */
 function revalidateSeriesSurfaces(mangaId?: string | null) {
+  // The shared catalogue cache behind the public pages (lib/catalog-cache).
+  revalidateTag(CATALOG_TAG, { expire: 0 });
   revalidatePath("/");
   revalidatePath("/manga");
   revalidatePath("/updates");
