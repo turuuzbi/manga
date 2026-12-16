@@ -7,6 +7,7 @@ import {
 } from "@/lib/reading-access";
 import { resolvePaywalledChapters } from "@/lib/plans";
 import { ReaderExperience } from "@/app/reader/ReaderExperience";
+import { loadChapterReactions } from "@/lib/chapter-reactions";
 import { getUserDisplayName } from "@/lib/community";
 import { Paywall } from "@/app/reader/Paywall";
 import { loadCommentPreview } from "@/lib/chapter-comments";
@@ -91,7 +92,7 @@ export default async function ReaderChapterPage({
     );
   }
 
-  const [chapters, commentPreview] = await Promise.all([
+  const [chapters, commentPreview, reactions] = await Promise.all([
     prisma.chapter.findMany({
       where: {
         mangaId: chapter.mangaId,
@@ -106,6 +107,7 @@ export default async function ReaderChapterPage({
     }),
     // The end screen's comment count and newest two.
     loadCommentPreview(chapter.id, dbUser),
+    loadChapterReactions(chapter.id, dbUser.id),
   ]);
 
   const currentChapterIndex = chapters.findIndex(
@@ -165,6 +167,7 @@ export default async function ReaderChapterPage({
           : null,
       }}
       comments={commentPreview}
+      reactions={reactions}
       isPremium={access.isPremium}
       freeRemaining={access.remainingFree}
       pages={chapter.pages}

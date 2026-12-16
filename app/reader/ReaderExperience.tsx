@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { markChapterRead } from "@/app/reader/actions";
 import { YumeComment } from "@/app/reader/YumeComment";
+import { ChapterReactions } from "@/app/reader/ChapterReactions";
+import type { ReactionSummary } from "@/lib/reaction-kinds";
 import { ContentWarningModal } from "@/app/reader/ContentWarningModal";
 import type { ContentWarningValue } from "@/lib/content-warning";
 import { ChapterCommentsCard } from "@/app/_components/comments/ChapterCommentsCard";
@@ -52,6 +54,8 @@ type ReaderExperienceProps = {
   };
   /** The chapter's comment count and newest two, for the end screen. */
   comments: CommentPreview;
+  /** Emoji counts at the chapter's end, and this reader's own pick. */
+  reactions: ReactionSummary;
   isPremium?: boolean;
   /** Free chapter unlocks left for the user today (null when premium). */
   freeRemaining?: number | null;
@@ -399,6 +403,7 @@ export function ReaderExperience({
   manga,
   chapter,
   comments,
+  reactions,
   isPremium = false,
   freeRemaining = null,
   pages,
@@ -577,6 +582,7 @@ export function ReaderExperience({
         comment={chapter.yumeComment}
         author={chapter.yumeCommentAuthor ?? null}
       />
+      <ChapterReactions chapterId={chapter.id} initial={reactions} />
       <ChapterCommentsCard
         chapterId={chapter.id}
         heading={`${manga.name} – ${chapter.number}-р бүлэг`}

@@ -3,6 +3,8 @@
 import prisma from "@/lib/db";
 import { ensureDbUser } from "@/lib/auth";
 import { grantCompletionRewardIfEarned } from "@/lib/rewards";
+import { loadChapterReactions } from "@/lib/chapter-reactions";
+import { isReactionKind, type ReactionSummary } from "@/lib/reaction-kinds";
 
 /**
  * Records that a chapter was opened. Called from the reader when it mounts, so
@@ -124,4 +126,52 @@ export async function markChapterRead(chapterId: string) {
       console.error("[reader] completion reward check failed", error);
     }
   }
+}
+
+/**
+ * Sets the reader's reaction to a chapter. The same emoji again removes it;
+ * another emoji replaces it. Returns the chapter's fresh counts.
+ */
+export async function setChapterReaction(
+  chapterId: string,
+  kind: string,
+): Promise<ReactionSummary | null> {
+  if (!chapterId || !isReactionKind(kind)) {
+    return null;
+  }
+
+  const user = await ensureDbUser();
+
+  if (!user) {
+    return null;
+  }
+
+  const chapter = await prisma.chapter.findUnique({
+    where: { id: chapterId },
+    select: { id: true },
+  });
+
+  if (!chapter) {
+    return null;
+  }
+
+  const key = { userId_chapterId: { userId: user.id, chapterId } };
+  const existing = await prisma.chapterReaction.findUnique({
+    where: key,
+    select: { kind: true },
+  });
+
+  if (existing?.kind === kind) {
+    await prisma.chapterReaction.deleteMany({
+      where: { userId: user.id, chapterId },
+    });
+  } else {
+    await prisma.chapterReaction.upsert({
+      where: key,
+      create: { userId: user.id, chapterId, kind },
+      update: { kind },
+    });
+  }
+
+  return loadChapterReactions(chapterId, user.id);
 }
