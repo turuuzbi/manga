@@ -316,7 +316,7 @@ export function MangaTopNav({
               >
                 <UserButton.MenuItems>
                   <UserButton.Link
-                    label="Миний background"
+                    label="Миний профайл"
                     labelIcon={<ImageIcon size={14} />}
                     href="/profile"
                   />
@@ -422,7 +422,7 @@ export function MangaTopNav({
               }}
             >
               <ImageIcon size={15} />
-              Миний background
+              Миний профайл
             </Link>
           </SignedIn>
 

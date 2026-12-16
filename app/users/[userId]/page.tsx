@@ -11,6 +11,7 @@ import {
   getUserInitial,
 } from "@/lib/community";
 import { formatDateDots } from "@/lib/relative-time";
+import { loadReadingStats } from "@/lib/reading-stats";
 
 export const dynamic = "force-dynamic";
 
@@ -73,7 +74,10 @@ export default async function UserProfilePage({
   }
 
   const displayName = getUserDisplayName(user);
-  const viewer = await getCurrentDbUser();
+  const [viewer, stats] = await Promise.all([
+    getCurrentDbUser(),
+    loadReadingStats(user.id),
+  ]);
 
   return (
     <main className="min-h-screen bg-[#fffdf8] px-4 pb-14 pt-24 text-[#1f1a16] sm:px-6 lg:px-8">
@@ -84,7 +88,7 @@ export default async function UserProfilePage({
           className="motion-ink-up inline-flex items-center gap-2 text-sm font-semibold text-[#6a584c] transition hover:text-[#1e1813]"
         >
           <ArrowLeft size={16} />
-          Back to home
+          Нүүр хуудас
         </Link>
 
         <section className="panel-frame motion-ink-up motion-ink-up-delay-1 overflow-hidden">
@@ -117,8 +121,11 @@ export default async function UserProfilePage({
               </div>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                <StatCard label="Comments" value={String(user._count.comments)} />
-                <StatCard label="Bookmarks" value={String(user._count.bookmarks)} />
+                <StatCard label="Уншсан бүлэг" value={String(stats.chaptersRead)} />
+                <StatCard label="Дараалан уншсан" value={`${stats.currentStreak} өдөр`} />
+                <StatCard label="Дуртай төрөл" value={stats.favouriteGenre ?? "—"} />
+                <StatCard label="Сэтгэгдэл" value={String(user._count.comments)} />
+                <StatCard label="Хадгалсан" value={String(user._count.bookmarks)} />
               </div>
             </div>
 
@@ -126,7 +133,7 @@ export default async function UserProfilePage({
               <section className="panel-box bg-[#fffaf1]">
                 <div className="border-b-2 border-[#1a1108] bg-[#fbf5ea] px-4 py-3">
                   <p className="text-[11px] font-extrabold uppercase tracking-[0.24em] text-[#1a1108]">
-                    Recent Comments
+                    Сүүлийн сэтгэгдэл
                   </p>
                 </div>
                 <div className="p-4">
@@ -134,7 +141,7 @@ export default async function UserProfilePage({
                     <EmptyBlock
                       icon={<MessageCircleMore size={18} />}
                       title="Сэтгэгдэл алга"
-                      copy="Once this reader posts on a manga page, their recent comments will show up here."
+                      copy="Уншигч сэтгэгдэл бичвэл энд харагдана."
                     />
                   ) : (
                     <div className="space-y-4">
@@ -170,7 +177,7 @@ export default async function UserProfilePage({
               <section className="panel-box bg-[#fffaf1]">
                 <div className="border-b-2 border-[#1a1108] bg-[#fbf5ea] px-4 py-3">
                   <p className="text-[11px] font-extrabold uppercase tracking-[0.24em] text-[#1a1108]">
-                    Saved Manga
+                    Хадгалсан цуврал
                   </p>
                 </div>
                 <div className="p-4">

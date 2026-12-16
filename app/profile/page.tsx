@@ -17,11 +17,16 @@ import {
   GALLERY_STYLES,
 } from "@/app/profile/BackgroundGallery";
 import { SiteFooter } from "@/app/_components/SiteFooter";
+import {
+  ReadingStatsGrid,
+  READING_STATS_STYLES,
+} from "@/app/_components/ReadingStatsGrid";
+import { loadReadingStats } from "@/lib/reading-stats";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Миний background — ЮҮМЭ Орчуулагч",
+  title: "Миний профайл — ЮҮМЭ Орчуулагч",
 };
 
 const PROFILE_STYLES = `
@@ -61,16 +66,19 @@ export default async function ProfilePage() {
     redirect(`/sign-in?redirect_url=${encodeURIComponent("/profile")}`);
   }
 
-  const rewards = await prisma.userReward.findMany({
-    where: { userId: user.id },
-    orderBy: { grantedAt: "desc" },
-    select: { id: true, mangaName: true, imageUrl: true, grantedAt: true },
-  });
+  const [rewards, stats] = await Promise.all([
+    prisma.userReward.findMany({
+      where: { userId: user.id },
+      orderBy: { grantedAt: "desc" },
+      select: { id: true, mangaName: true, imageUrl: true, grantedAt: true },
+    }),
+    loadReadingStats(user.id),
+  ]);
 
   return (
     <>
       <style>{YUME_CARD_STYLES}</style>
-      <style>{PROFILE_STYLES + GALLERY_STYLES}</style>
+      <style>{PROFILE_STYLES + GALLERY_STYLES + READING_STATS_STYLES}</style>
 
       <div className="yume-surface yume-profile relative min-h-screen">
         <CelestialFrame />
@@ -89,7 +97,12 @@ export default async function ProfilePage() {
             Нүүр
           </Link>
 
-          <section id="backgrounds" className="mt-6 scroll-mt-24">
+          <section id="stats" className="mt-6 scroll-mt-24">
+            <SectionHeader eyebrow="Уншлага" title="Миний статистик" />
+            <ReadingStatsGrid stats={stats} />
+          </section>
+
+          <section id="backgrounds" className="mt-12 scroll-mt-24">
             <SectionHeader eyebrow="Бэлэг" title="Миний background" />
             <p className="yp-intro">
               Бэлэгтэй мангын бүх бүлгийг уншиж дуусгахад энд background
