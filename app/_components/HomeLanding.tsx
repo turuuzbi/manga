@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BookOpen, ChevronLeft, ChevronRight, Moon } from "lucide-react";
 import { MangaTopNav } from "@/app/_components/MangaTopNav";
+import { ScrollReveal } from "@/app/_components/ScrollReveal";
 import { CelestialFrame } from "@/app/_components/CelestialFrame";
 import {
   MangaPosterCard,
@@ -398,7 +399,9 @@ export function HomeLanding({
         <main
           className="motion-ink-fade mx-auto max-w-7xl px-4 py-8 md:px-8"
           style={{ position: "relative", zIndex: 1 }}
+          data-reveal-root
         >
+          <ScrollReveal />
           {/* The curated hero leads the page: an edge-to-edge 1:1 panel on
               phones, 16:9 on desktop. No section heading and no badge — each
               slide shows only its title. */}
