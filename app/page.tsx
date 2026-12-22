@@ -2,13 +2,16 @@ import prisma from "@/lib/db";
 import { loadGenreFilters, loadHomeMangas, type HomeManga } from "@/lib/catalog-cache";
 import { HomeLanding } from "@/app/_components/HomeLanding";
 import { getCurrentDbUser } from "@/lib/auth";
-import { loadChapterFeed } from "@/lib/chapter-feed";
+import { groupFeedBySeries, loadChapterFeed } from "@/lib/chapter-feed";
 import { loadRecentComments } from "@/lib/chapter-comments";
 import { featuredSlideImages } from "@/lib/featured";
 import { premiumDaysRemaining } from "@/lib/plans";
 
 /** Chapter cards on the homepage rail; "Бүгдийг үзэх" pages through the rest. */
 const HOME_CHAPTER_FEED_SIZE = 10;
+// Read further back than the rail shows, so a batch upload of one series folds
+// into one card and the rail still has ten different series.
+const HOME_CHAPTER_FEED_WINDOW = 40;
 
 export const dynamic = "force-dynamic";
 
@@ -84,7 +87,7 @@ export default async function HomePage() {
 
   const [continueReading, chapterFeed, recentComments] = await Promise.all([
     currentUser ? loadContinueReading(currentUser.id) : [],
-    loadChapterFeed({ take: HOME_CHAPTER_FEED_SIZE, viewer: currentUser }),
+    loadChapterFeed({ take: HOME_CHAPTER_FEED_WINDOW, viewer: currentUser }),
     // Cached for a minute (lib/chapter-comments), not queried per visit.
     loadRecentComments(),
   ]);
@@ -166,7 +169,7 @@ export default async function HomePage() {
       featured={featured}
       continueReading={continueReading}
       recentComments={recentComments}
-      latestChapters={chapterFeed.cards}
+      latestChapters={groupFeedBySeries(chapterFeed.cards, HOME_CHAPTER_FEED_SIZE)}
       freeRemaining={chapterFeed.freeRemaining}
       topViewed={topViewed}
       promoSlots={promoSlots}

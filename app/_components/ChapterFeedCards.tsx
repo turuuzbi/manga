@@ -49,6 +49,13 @@ export const CHAPTER_CARD_STYLES = `
   font-size: 10px; letter-spacing: 0.12em;
   color: var(--home-plum-soft);
 }
+.yume-batch {
+  margin-left: 2px; padding: 1px 7px; border-radius: 999px;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 10px; font-weight: 700;
+  letter-spacing: 0; color: var(--home-rose-deep);
+  background: color-mix(in srgb, var(--home-rose) 16%, transparent);
+  white-space: nowrap;
+}
 .yume-chip .yume-chip-lock { display: inline-block; margin: -2px 4px 0 0; vertical-align: middle; }
 
 /* /updates: denser than the library grid — 3 across on phones, up to 6 on
@@ -135,7 +142,11 @@ function ChapterCard({
       prefetch={false}
       onClick={(event) => onOpen(event, card)}
       className="yume-card"
-      aria-label={`${card.mangaTitle} — Бүлэг ${card.chapterNumber}`}
+      aria-label={
+        card.groupedCount
+          ? `${card.mangaTitle} — ${card.groupedCount} шинэ бүлэг, Бүлэг ${card.chapterNumber}`
+          : `${card.mangaTitle} — Бүлэг ${card.chapterNumber}`
+      }
     >
       <div className="yume-poster">
         {isNew ? <span className="yume-new">Шинэ</span> : null}
@@ -159,7 +170,9 @@ function ChapterCard({
           {card.isPaywalled ? (
             <Lock size={10} className="yume-chip-lock" aria-label="Зөвхөн багцтай" />
           ) : null}
-          Бүлэг {card.chapterNumber}
+          {card.groupedCount && card.groupedFrom !== undefined
+            ? `Бүлэг ${card.groupedFrom}–${card.chapterNumber}`
+            : `Бүлэг ${card.chapterNumber}`}
         </span>
       </div>
       <p className="yume-card-genre">{card.genre}</p>
@@ -174,6 +187,9 @@ function ChapterCard({
       <p className="yume-card-time">
         <Clock3 size={11} />
         <time dateTime={card.publishedAt}>{card.timeLabel}</time>
+        {card.groupedCount ? (
+          <span className="yume-batch">{card.groupedCount} бүлэг</span>
+        ) : null}
       </p>
     </Link>
   );

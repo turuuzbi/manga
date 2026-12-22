@@ -39,6 +39,12 @@ export type ChapterFeedCard = {
   isPaywalled: boolean;
   /** Opening it would spend one of the viewer's daily free reads. */
   spendsFreeRead: boolean;
+  /**
+   * Set when several new chapters of one series were folded into this card
+   * (see groupFeedBySeries): how many, and the lowest chapter number.
+   */
+  groupedCount?: number;
+  groupedFrom?: number;
 };
 
 export type ChapterFeed = {
@@ -250,4 +256,32 @@ export async function getViewerFeedFlags(
     freeRemaining: freeState.remaining,
     spendIds: [...spend],
   };
+}
+
+/**
+ * One card per series: when the owner uploads a batch (say chapters 76–85 at
+ * once) the homepage rail would otherwise be ten cards of the same series.
+ * Keeps the newest chapter of each series, in feed order, and records how many
+ * chapters it stands for. /updates keeps every chapter as its own card.
+ */
+export function groupFeedBySeries(
+  cards: ChapterFeedCard[],
+  limit: number,
+): ChapterFeedCard[] {
+  const bySeries = new Map<string, ChapterFeedCard>();
+
+  for (const card of cards) {
+    const existing = bySeries.get(card.mangaId);
+    if (!existing) {
+      if (bySeries.size >= limit) continue;
+      bySeries.set(card.mangaId, { ...card, groupedCount: 1, groupedFrom: card.chapterNumber });
+      continue;
+    }
+    existing.groupedCount = (existing.groupedCount ?? 1) + 1;
+    existing.groupedFrom = Math.min(existing.groupedFrom ?? card.chapterNumber, card.chapterNumber);
+  }
+
+  return [...bySeries.values()].map((card) =>
+    card.groupedCount === 1 ? { ...card, groupedCount: undefined, groupedFrom: undefined } : card,
+  );
 }
