@@ -41,6 +41,28 @@ export const NEWS_STYLES = `
     linear-gradient(135deg, color-mix(in srgb, var(--home-blush) 70%, transparent), transparent 60%),
     color-mix(in srgb, var(--home-paper) 94%, transparent);
 }
+.yume-news .yn-item.is-lead {
+  padding: 20px; gap: 20px; align-items: center;
+  border-color: color-mix(in srgb, var(--home-gold) 45%, var(--home-line));
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--home-rose) 14%, transparent), transparent 60%),
+    color-mix(in srgb, var(--home-paper) 94%, transparent);
+}
+.yume-news .yn-item.is-lead .yn-thumb { width: 120px; border-radius: 18px; }
+.yume-news .yn-item.is-lead .yn-title { font-size: 24px; line-height: 1.15; }
+.yume-news .yn-item.is-lead .yn-excerpt { -webkit-line-clamp: 3; }
+.yume-news .yn-readmore {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+  font-family: 'Marcellus', serif; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--home-rose-deep);
+}
+.yume-news .yn-item.is-lead:hover .yn-readmore svg { transform: translateX(3px); }
+.yume-news .yn-readmore svg { transition: transform 0.25s; }
+@media (min-width: 640px) {
+  .yume-news .yn-item.is-lead { padding: 24px; gap: 26px; }
+  .yume-news .yn-item.is-lead .yn-thumb { width: 230px; }
+  .yume-news .yn-item.is-lead .yn-title { font-size: 30px; }
+}
 .yume-news .yn-thumb {
   flex-shrink: 0; width: 76px; aspect-ratio: 3 / 4;
   overflow: hidden; border-radius: 14px;

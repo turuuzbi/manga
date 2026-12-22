@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { Gift, Newspaper } from "lucide-react";
+import { ArrowRight, Gift, Newspaper } from "lucide-react";
 import { useNewsState } from "@/app/_components/NewsNotifier";
 import { markNewsSeen } from "@/lib/news-client";
 import type { NewsItem } from "@/lib/news";
@@ -43,13 +43,15 @@ export function NewsFeedList({
       {entries.map((item, index) => {
         const isUnread = news.loaded ? unread.has(item.key) : item.seen === false;
         const isNotice = item.kind === "notice";
+        // The newest article opens the first page as a larger lead story.
+        const isLead = includeNotices && index === 0 && !isNotice;
 
         return (
           <Link
             key={item.key}
             href={item.href}
             onClick={() => markNewsSeen([item.key])}
-            className={`yn-item motion-ink-up${isUnread ? " is-unread" : ""}${isNotice ? " is-notice" : ""}`}
+            className={`yn-item motion-ink-up${isUnread ? " is-unread" : ""}${isNotice ? " is-notice" : ""}${isLead ? " is-lead" : ""}`}
             style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
           >
             <div className={`yn-thumb${item.imageUrl ? "" : " yn-thumb-icon"}`}>
@@ -70,6 +72,11 @@ export function NewsFeedList({
               </p>
               <h2 className="yn-title">{item.title}</h2>
               {item.excerpt ? <p className="yn-excerpt">{item.excerpt}</p> : null}
+              {isLead ? (
+                <span className="yn-readmore">
+                  Дэлгэрэнгүй <ArrowRight size={14} />
+                </span>
+              ) : null}
             </div>
           </Link>
         );
