@@ -178,7 +178,36 @@ export const YUME_CARD_STYLES = `
   box-shadow: 0 26px 44px -18px var(--home-shadow-strong);
   border-color: var(--home-line-strong);
 }
-.yume-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.yume-poster img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s;
+}
+/* Hover (and keyboard focus): the cover leans in, a soft light passes over
+   it, the frame warms to gold and the title takes the accent colour. */
+/* The light rides on the inner-ring layer (::after); ::before is the
+   loading shimmer in globals.css. */
+.yume-poster::after {
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.26) 50%, transparent 62%) no-repeat;
+  background-size: 260% 100%;
+  background-position: 130% 0;
+}
+.yume-card-title { transition: color 0.25s; }
+@media (hover: hover) {
+  .yume-card:hover .yume-poster img { transform: scale(1.06); filter: saturate(1.08); }
+  .yume-card:hover .yume-poster::after { background-position: -30% 0; transition: background-position 0.9s ease; }
+  .yume-card:hover .yume-poster { border-color: color-mix(in srgb, var(--home-gold) 70%, transparent); }
+  .yume-card:hover .yume-card-title { color: var(--home-rose-deep); }
+}
+.yume-card:focus-visible { outline: none; }
+.yume-card:focus-visible .yume-poster {
+  transform: translateY(-7px);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--home-gold) 75%, transparent), 0 26px 44px -18px var(--home-shadow-strong);
+}
+.yume-card:active .yume-poster { transform: translateY(-2px) scale(0.985); transition-duration: 0.15s; }
+@media (prefers-reduced-motion: reduce) {
+  .yume-poster img, .yume-poster::after { transition: none !important; }
+  .yume-card:hover .yume-poster img { transform: none; }
+}
 .yume-poster-empty {
   width: 100%; height: 100%;
   display: flex; align-items: center; justify-content: center;
