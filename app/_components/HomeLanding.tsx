@@ -277,13 +277,6 @@ html[data-theme="dark"] .yume-home {
 }
 `;
 
-const headerLinks = [
-  { label: "Онцлох", href: "/#featured" },
-  { label: "Сан", href: "/manga" },
-  { label: "Мэдээ", href: "/news" },
-  { label: "Хуваарь", href: "/schedule" },
-];
-
 interface FeaturedSlide {
   id: string;
   title: string;
@@ -395,7 +388,6 @@ export function HomeLanding({
         <CelestialFrame />
 
         <MangaTopNav
-          navLinks={headerLinks}
           isAdmin={isAdmin}
           premiumDaysLeft={premiumDaysLeft}
           // A solid bar, not floating over the hero: the slides are manga

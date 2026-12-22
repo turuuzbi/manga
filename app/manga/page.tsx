@@ -266,14 +266,7 @@ export default async function MangaLibraryPage({
       <div className="yume-surface yume-library relative min-h-screen">
         <CelestialFrame />
 
-        <MangaTopNav
-          navLinks={[
-            { label: "Нүүр", href: "/" },
-            { label: "Сан", href: "/manga" },
-            { label: "Мэдээ", href: "/news" },
-            { label: "Хуваарь", href: "/schedule" },
-          ]}
-        />
+        <MangaTopNav />
 
         <main className="motion-ink-fade relative z-10 mx-auto w-full max-w-7xl px-4 pb-20 pt-8 md:px-8">
           <Link href="/" className="motion-ink-up yl-back">
