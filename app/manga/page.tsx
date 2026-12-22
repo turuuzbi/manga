@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Moon, Search } from "lucide-react";
+import { ArrowLeft, Moon, Search, X } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/db";
 import { MangaTopNav } from "@/app/_components/MangaTopNav";
@@ -71,6 +71,31 @@ const LIBRARY_STYLES = `
 .yume-library .yl-more-genres summary::-webkit-details-marker { display: none; }
 .yume-library .yl-more-genres[open] summary { border-color: var(--home-rose); color: var(--home-rose-deep); }
 .yume-library .yl-sort { display: flex; flex-wrap: wrap; gap: 6px; }
+.yume-library .yl-active {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: -14px 0 22px; padding: 12px 14px; border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--home-rose) 35%, var(--home-line));
+  background: color-mix(in srgb, var(--home-rose) 7%, var(--home-paper));
+}
+.yume-library .yl-active-label {
+  font-family: 'Marcellus', serif; font-size: 10.5px; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--home-plum-soft); margin-right: 2px;
+}
+.yume-library .yl-active-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 8px 5px 12px; border-radius: 999px; text-decoration: none;
+  font-size: 12.5px; font-weight: 600; color: #fff;
+  background: linear-gradient(135deg, #e8637e 0%, #b8405c 100%);
+  transition: filter 0.2s;
+}
+.yume-library .yl-active-chip:hover { filter: brightness(1.08); }
+.yume-library .yl-active-chip svg { opacity: 0.85; }
+.yume-library .yl-active-clear {
+  margin-left: auto; font-family: 'Marcellus', serif; font-size: 11px;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--home-rose-deep); text-decoration: none;
+}
+.yume-library .yl-active-clear:hover { text-decoration: underline; }
 .yume-library .yl-count {
   font-family: 'Marcellus', serif;
   font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
@@ -359,6 +384,46 @@ export default async function MangaLibraryPage({
               </details>
             ) : null}
           </div>
+
+          {query || genre || activeStatus ? (
+            <div className="yl-active" aria-label="Идэвхтэй шүүлтүүд">
+              <span className="yl-active-label">Шүүлт</span>
+              {query ? (
+                <Link
+                  href={buildHref({ ...keep, q: undefined })}
+                  className="yl-active-chip"
+                  aria-label={`"${query}" хайлтыг арилгах`}
+                >
+                  “{query}” <X size={13} />
+                </Link>
+              ) : null}
+              {activeStatus ? (
+                <Link
+                  href={buildHref({ ...keep, status: undefined })}
+                  className="yl-active-chip"
+                  aria-label={`${STATUS_FILTERS.find((entry) => entry.value === activeStatus)?.label} шүүлтийг арилгах`}
+                >
+                  {STATUS_FILTERS.find((entry) => entry.value === activeStatus)?.label}
+                  <X size={13} />
+                </Link>
+              ) : null}
+              {genre ? (
+                <Link
+                  href={buildHref({ ...keep, genre: undefined })}
+                  className="yl-active-chip"
+                  aria-label={`${genre} шүүлтийг арилгах`}
+                >
+                  {genre} <X size={13} />
+                </Link>
+              ) : null}
+              <Link
+                href={buildHref({ sort })}
+                className="yl-active-clear"
+              >
+                Бүгдийг цэвэрлэх
+              </Link>
+            </div>
+          ) : null}
 
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <p className="yl-count">{series.length} цуврал</p>
