@@ -297,7 +297,7 @@ export function SubscribeClient({
           Бүртгүүлсэнд баярлалаа❣️
         </p>
       </section>
-    </div>
+    </main>
   );
 }
 
@@ -440,6 +440,6 @@ function BankDetails() {
       <p className="mt-2 text-sm" style={{ color: "var(--home-plum-soft)" }}>
         {BANK.holder}
       </p>
-    </main>
+    </div>
   );
 }
