@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { BookOpen, ChevronRight } from "lucide-react";
 
 const READBAR_STYLES = `
 .yd-readbar {
-  position: fixed; left: 12px; right: 12px; z-index: 65;
+  position: fixed; left: 12px; right: 12px; z-index: 80;
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   display: flex; align-items: center; gap: 12px;
   padding: 8px 8px 8px 10px; border-radius: 18px;
@@ -24,7 +25,7 @@ const READBAR_STYLES = `
 .yd-readbar-title {
   flex: 1; min-width: 0;
   font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 700;
-  font-size: 16px; line-height: 1.15; color: var(--home-plum);
+  font-size: 16px; line-height: 1.15; color: var(--home-plum, #3a2433);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .yd-readbar-btn {
@@ -63,22 +64,45 @@ export function StickyReadBar({
   label: string;
 }) {
   const [shown, setShown] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  // In <body> the bar sits outside the page wrapper that defines the theme
+  // colours, so it copies the ones it uses from there.
+  const [themeVars, setThemeVars] = useState<Record<string, string>>({});
 
   useEffect(() => {
+    setMounted(true);
+    const surface = document.querySelector(".yume-surface");
+    if (surface) {
+      const computed = getComputedStyle(surface);
+      const vars: Record<string, string> = {};
+      for (const name of ["--home-paper", "--home-plum", "--home-line-strong"]) {
+        const value = computed.getPropertyValue(name).trim();
+        if (value) vars[name] = value;
+      }
+      setThemeVars(vars);
+    }
     const hero = document.querySelector(".yd-hero");
     if (!hero || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
-      ([entry]) => setShown(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+      ([entry]) => setShown(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0),
       { threshold: 0 },
     );
     observer.observe(hero);
     return () => observer.disconnect();
   }, []);
 
-  return (
+  // Drawn straight into <body>, so no animated or layered wrapper on the page
+  // can pin it inside itself or paint over it.
+  if (!mounted) return null;
+
+  return createPortal(
     <>
       <style>{READBAR_STYLES}</style>
-      <div className={`yd-readbar${shown ? " is-shown" : ""}`} aria-hidden={!shown}>
+      <div
+        className={`yd-readbar${shown ? " is-shown" : ""}`}
+        aria-hidden={!shown}
+        style={themeVars as React.CSSProperties}
+      >
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={cover} alt="" />
@@ -95,6 +119,7 @@ export function StickyReadBar({
           <ChevronRight size={15} />
         </Link>
       </div>
-    </>
+    </>,
+    document.body,
   );
 }

@@ -13,9 +13,9 @@ const TABS = [
 ] as const;
 
 const TAB_STYLES = `
-.yume-tabbar { display: none; }
+.yume-footer nav.yume-tabbar { display: none; }
 @media (max-width: 1023.98px) {
-  .yume-tabbar {
+  .yume-footer nav.yume-tabbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
