@@ -1045,7 +1045,7 @@ export default async function MangaPreviewPage({
         {readBarChapter ? (
           <StickyReadBar
             title={manga.mangaName}
-            cover={heroCover ? thumb(heroCover, 96) : null}
+            cover={heroCover ? thumb(heroCover, 128) : null}
             chapterId={readBarChapter.id}
             label={
               readBarChapter.id === lastReadChapterId
