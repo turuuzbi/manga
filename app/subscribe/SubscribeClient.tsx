@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Copy, Crown, Instagram, Lock, Minus, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, Copy, Crown, Instagram, Lock, Sparkles } from "lucide-react";
 import type { SubscriptionPlan } from "@prisma/client";
 import {
   FREE_CHAPTERS_PER_DAY,
@@ -128,15 +128,6 @@ export function SubscribeClient({
           </span>
           <span className="is-premium">
             <Check size={15} aria-label="Тийм" />
-          </span>
-        </div>
-        <div className="ysub-compare-row">
-          <span>Өдрийн хязгаарын сануулга</span>
-          <span>
-            <Check size={15} aria-label="Тийм" />
-          </span>
-          <span className="is-premium">
-            <Minus size={15} aria-label="Үгүй" />
           </span>
         </div>
       </section>
