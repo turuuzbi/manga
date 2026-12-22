@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Copy, Crown, Instagram, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, Copy, Crown, Instagram, Lock, Minus, Sparkles } from "lucide-react";
 import type { SubscriptionPlan } from "@prisma/client";
 import {
+  FREE_CHAPTERS_PER_DAY,
   RENEWAL_DISCOUNT_EXCLUSION,
   RENEWAL_DISCOUNT_NOTE,
   formatTugrug,
@@ -48,9 +49,14 @@ export function SubscribeClient({
   const [selected, setSelected] = useState<SubscriptionPlan>(initialPlan);
 
   const selectedPlan = plans.find((entry) => entry.plan === selected) ?? plans[0];
+  // The plan that costs least per day gets a "best value" ribbon.
+  const bestValue = plans.reduce<PlanView | null>(
+    (best, entry) => (!best || entry.perDay < best.perDay ? entry : best),
+    null,
+  )?.plan;
 
   return (
-    <div className="relative z-10 mx-auto w-full max-w-3xl px-4 pb-20 pt-8 sm:px-6">
+    <main className="relative z-10 mx-auto w-full max-w-3xl px-4 pb-20 pt-8 sm:px-6">
       <Link
         href="/"
         className="ysub-back inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] transition"
@@ -93,6 +99,48 @@ export function SubscribeClient({
         </div>
       ) : null}
 
+      <section className="ysub-compare" aria-label="Үнэгүй ба багцын ялгаа">
+        <div className="ysub-compare-row ysub-compare-head">
+          <span />
+          <span>Үнэгүй</span>
+          <span className="is-premium">
+            <Crown size={13} /> Багцтай
+          </span>
+        </div>
+        <div className="ysub-compare-row">
+          <span>Өдөрт унших бүлэг</span>
+          <span>{FREE_CHAPTERS_PER_DAY}</span>
+          <span className="is-premium">Хязгааргүй</span>
+        </div>
+        <div className="ysub-compare-row">
+          <span>Хамгийн шинэ бүлгүүд</span>
+          <span>
+            <Lock size={13} aria-label="Түгжээтэй" />
+          </span>
+          <span className="is-premium">
+            <Check size={15} aria-label="Нээлттэй" />
+          </span>
+        </div>
+        <div className="ysub-compare-row">
+          <span>Бүх цуврал, сэтгэгдэл, миний сан</span>
+          <span>
+            <Check size={15} aria-label="Тийм" />
+          </span>
+          <span className="is-premium">
+            <Check size={15} aria-label="Тийм" />
+          </span>
+        </div>
+        <div className="ysub-compare-row">
+          <span>Өдрийн хязгаарын сануулга</span>
+          <span>
+            <Check size={15} aria-label="Тийм" />
+          </span>
+          <span className="is-premium">
+            <Minus size={15} aria-label="Үгүй" />
+          </span>
+        </div>
+      </section>
+
       <div className="mt-8 grid gap-3 sm:grid-cols-2">
         {plans.map((entry) => {
           const active = entry.plan === selected;
@@ -113,6 +161,9 @@ export function SubscribeClient({
                   : "none",
               }}
             >
+              {entry.plan === bestValue ? (
+                <span className="ysub-best">Хамгийн хэмнэлттэй</span>
+              ) : null}
               {active ? (
                 <span
                   className="christmas-fill absolute right-4 top-4 flex h-6 w-6 items-center justify-center rounded-full text-white"
@@ -398,6 +449,6 @@ function BankDetails() {
       <p className="mt-2 text-sm" style={{ color: "var(--home-plum-soft)" }}>
         {BANK.holder}
       </p>
-    </div>
+    </main>
   );
 }
