@@ -3,6 +3,7 @@ import { Instagram } from "lucide-react";
 import { SCHEDULE_HREF } from "@/lib/schedule";
 import { FloatingActions } from "@/app/_components/FloatingActions";
 import { InstallAppButton } from "@/app/_components/InstallAppButton";
+import { PhoneTabBar } from "@/app/_components/PhoneTabBar";
 
 const INSTAGRAM_HANDLE = "yume_orchuulagch";
 
@@ -17,6 +18,9 @@ const FOOTER_LINKS = [
 ];
 
 const FOOTER_STYLES = `
+/* Short pages (an empty schedule, one news post) keep the footer near the
+   bottom of the screen instead of halfway up it. */
+main:has(+ .yume-footer) { min-height: calc(100svh - 250px); }
 .yume-footer {
   position: relative; z-index: 10;
   margin-top: 8px;
@@ -86,6 +90,7 @@ export function SiteFooter({ shareTitle }: { shareTitle?: string } = {}) {
   return (
     <footer className="yume-footer">
       <FloatingActions shareTitle={shareTitle} />
+      <PhoneTabBar />
       <style>{FOOTER_STYLES}</style>
       <div className="yume-footer-inner">
         <div>
