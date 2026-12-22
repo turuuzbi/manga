@@ -16,6 +16,20 @@ import {
 import type { ChapterFeedCard, ViewerFeedFlags } from "@/lib/chapter-feed";
 import { thumb } from "@/lib/thumb";
 
+/** Ulaanbaatar calendar day of a moment, as YYYY-MM-DD. */
+function ubDayKey(ms: number) {
+  return new Date(ms + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+function dayHeading(key: string, now: number | null) {
+  if (now !== null) {
+    if (key === ubDayKey(now)) return "Өнөөдөр";
+    if (key === ubDayKey(now - 86_400_000)) return "Өчигдөр";
+  }
+  const [, month, day] = key.split("-").map(Number);
+  return `${month}-р сарын ${day}`;
+}
+
 /** Chapters out in the last three days get a small "ШИНЭ" mark. */
 const NEW_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
 
@@ -55,6 +69,22 @@ export const CHAPTER_CARD_STYLES = `
   letter-spacing: 0; color: var(--home-rose-deep);
   background: color-mix(in srgb, var(--home-rose) 16%, transparent);
   white-space: nowrap;
+}
+.yume-day-head {
+  display: flex; align-items: center; gap: 12px;
+  margin: 30px 0 14px;
+  font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 700;
+  font-size: 22px; color: var(--home-plum);
+}
+.yume-day-head:first-child { margin-top: 4px; }
+.yume-day-head::after {
+  content: ""; flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--home-line-strong), transparent);
+}
+.yume-day-count {
+  font-family: 'Marcellus', serif; font-style: normal; font-weight: 400;
+  font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--home-plum-soft);
 }
 .yume-chip .yume-chip-lock { display: inline-block; margin: -2px 4px 0 0; vertical-align: middle; }
 
@@ -205,10 +235,13 @@ export function ChapterFeedCards({
   freeRemaining: baseFreeRemaining,
   layout,
   viewerFlags = "server",
+  groupByDay = false,
 }: {
   cards: ChapterFeedCard[];
   freeRemaining: number;
   layout: "rail" | "grid";
+  /** Grid only: split the cards under a heading per day (Ulaanbaatar time). */
+  groupByDay?: boolean;
   /**
    * "server": the page already worked out the reader's locks and free-read
    * costs. "client": the page is cached and the same for everyone, so the
@@ -282,11 +315,27 @@ export function ChapterFeedCards({
 
   return (
     <>
-      <div className={layout === "rail" ? "yume-rail" : "yume-feed-grid"}>
-        {cards.map((card) => (
-          <ChapterCard key={card.chapterId} card={card} onOpen={onOpen} now={now} />
-        ))}
-      </div>
+      {layout === "grid" && groupByDay ? (
+        groupCardsByDay(cards).map((group) => (
+          <section key={group.key} aria-label={dayHeading(group.key, now)}>
+            <h3 className="yume-day-head">
+              {dayHeading(group.key, now)}
+              <span className="yume-day-count">{group.cards.length} бүлэг</span>
+            </h3>
+            <div className="yume-feed-grid">
+              {group.cards.map((card) => (
+                <ChapterCard key={card.chapterId} card={card} onOpen={onOpen} now={now} />
+              ))}
+            </div>
+          </section>
+        ))
+      ) : (
+        <div className={layout === "rail" ? "yume-rail" : "yume-feed-grid"}>
+          {cards.map((card) => (
+            <ChapterCard key={card.chapterId} card={card} onOpen={onOpen} now={now} />
+          ))}
+        </div>
+      )}
 
       <FreeReadConfirm
         chapterNumber={confirming?.chapterNumber ?? null}
@@ -302,4 +351,19 @@ export function ChapterFeedCards({
       />
     </>
   );
+}
+
+function groupCardsByDay(cards: ChapterFeedCard[]) {
+  const groups: { key: string; cards: ChapterFeedCard[] }[] = [];
+  for (const card of cards) {
+    const published = Date.parse(card.publishedAt);
+    const key = Number.isFinite(published) ? ubDayKey(published) : "unknown";
+    const last = groups[groups.length - 1];
+    if (last && last.key === key) {
+      last.cards.push(card);
+    } else {
+      groups.push({ key, cards: [card] });
+    }
+  }
+  return groups;
 }

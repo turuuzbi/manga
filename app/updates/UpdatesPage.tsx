@@ -103,6 +103,7 @@ export async function UpdatesPage({ page }: { page: number }) {
               freeRemaining={0}
               layout="grid"
               viewerFlags="client"
+              groupByDay
             />
           ) : (
             <div className="yu-empty">Энэ хуудсанд бүлэг алга.</div>
