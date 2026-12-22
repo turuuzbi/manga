@@ -18,6 +18,8 @@ import {
 } from "@/lib/reading-access";
 import { ChapterList } from "@/app/manga/[mangaId]/ChapterList";
 import { DetailHero } from "@/app/manga/[mangaId]/DetailHero";
+import { StickyReadBar } from "@/app/manga/[mangaId]/StickyReadBar";
+import { thumb } from "@/lib/thumb";
 import { CommentsSection } from "@/app/manga/[mangaId]/CommentsSection";
 import { MangaTopNav } from "@/app/_components/MangaTopNav";
 import { ChristmasFrame } from "@/app/_components/ChristmasFrame";
@@ -857,6 +859,12 @@ export default async function MangaPreviewPage({
   const firstReadableChapter = [...manga.chapters].sort(
     (left, right) => left.chapterNumber - right.chapterNumber,
   )[0];
+  // The floating read bar carries on from the last chapter read, else starts
+  // from the first, like the header's button.
+  const readBarChapter =
+    manga.chapters.find((chapter) => chapter.id === lastReadChapterId) ??
+    firstReadableChapter ??
+    null;
 
   // When a chapter has no custom badge and no thumbnail, fall back to a random
   // page from the middle of the chapter (skipping the first/last ~30% so we
@@ -1033,6 +1041,19 @@ export default async function MangaPreviewPage({
           canChoosePoster={canChoosePoster}
           isSaved={Boolean(myBookmark)}
         />
+
+        {readBarChapter ? (
+          <StickyReadBar
+            title={manga.mangaName}
+            cover={heroCover ? thumb(heroCover, 96) : null}
+            chapterId={readBarChapter.id}
+            label={
+              readBarChapter.id === lastReadChapterId
+                ? `Бүлэг ${readBarChapter.chapterNumber}`
+                : "Уншиж эхлэх"
+            }
+          />
+        ) : null}
 
         {/* About + stats */}
         <section className="motion-ink-up motion-ink-up-delay-2 grid gap-7 lg:grid-cols-[1.4fr_1fr]">
