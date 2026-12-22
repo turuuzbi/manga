@@ -41,7 +41,7 @@ export type ChapterFeedCard = {
   spendsFreeRead: boolean;
   /**
    * Set when several new chapters of one series were folded into this card
-   * (see groupFeedBySeries): how many, and the lowest chapter number.
+   * (see loadSeriesFeed): how many, and the lowest chapter number.
    */
   groupedCount?: number;
   groupedFrom?: number;
@@ -60,6 +60,31 @@ function publishedWhere(now: Date): Prisma.ChapterWhereInput {
   return { publishedAt: { lte: now }, pages: { some: {} } };
 }
 
+const FEED_CHAPTER_SELECT = {
+  id: true,
+  chapterNumber: true,
+  coverImage: true,
+  publishedAt: true,
+  pages: {
+    orderBy: { pageNumber: "asc" },
+    take: 1,
+    select: { imageUrl: true },
+  },
+  manga: {
+    select: {
+      id: true,
+      mangaName: true,
+      status: true,
+      titleFont: true,
+      paywalledChapters: true,
+      defaultPoster: true,
+      homeCoverImage: true,
+      coverImage: true,
+      genres: { select: { genre: { select: { name: true } } } },
+    },
+  },
+} as const satisfies Prisma.ChapterSelect;
+
 /**
  * The part of the feed that is the same for every reader: which chapters, in
  * what order, and which sit behind the paywall. Cached for a minute so the
@@ -75,30 +100,7 @@ async function loadFeedBaseUncached(skip: number, take: number) {
       orderBy: [{ publishedAt: "desc" }, { chapterNumber: "desc" }, { id: "desc" }],
       skip,
       take,
-      select: {
-        id: true,
-        chapterNumber: true,
-        coverImage: true,
-        publishedAt: true,
-        pages: {
-          orderBy: { pageNumber: "asc" },
-          take: 1,
-          select: { imageUrl: true },
-        },
-        manga: {
-          select: {
-            id: true,
-            mangaName: true,
-            status: true,
-            titleFont: true,
-            paywalledChapters: true,
-            defaultPoster: true,
-            homeCoverImage: true,
-            coverImage: true,
-            genres: { select: { genre: { select: { name: true } } } },
-          },
-        },
-      },
+      select: FEED_CHAPTER_SELECT,
     }),
     prisma.chapter.count({ where }),
   ]);
@@ -147,33 +149,144 @@ export async function loadChapterFeed({
   const viewerIsPremium = flags.premium;
   const freeRemaining = flags.freeRemaining;
 
-  const cards = chapters.map((chapter): ChapterFeedCard => {
-    const firstPage = chapter.pages[0]?.imageUrl ?? null;
-    const poster =
-      chapter.manga.defaultPoster ??
-      chapter.manga.homeCoverImage ??
-      chapter.manga.coverImage ??
-      null;
-    const publishedAt = new Date(chapter.publishedAt);
-
-    return {
-      chapterId: chapter.id,
-      chapterNumber: chapter.chapterNumber,
-      mangaId: chapter.manga.id,
-      mangaTitle: chapter.manga.mangaName,
-      titleFont: chapter.manga.titleFont ?? null,
-      status: chapter.manga.status,
-      genre: chapter.manga.genres[0]?.genre.name ?? "Манга",
-      imageUrl: chapter.coverImage ?? firstPage ?? poster,
-      imagePosition: !chapter.coverImage && firstPage ? "top" : "center",
-      timeLabel: formatRelativeMn(publishedAt, now),
-      publishedAt: chapter.publishedAt,
-      isPaywalled: !viewerIsPremium && paywalledChapterIds.has(chapter.id),
-      spendsFreeRead: spendIds.has(chapter.id),
-    };
-  });
+  const cards = chapters.map((chapter) =>
+    toFeedCard(chapter, now, viewerIsPremium, paywalledChapterIds, spendIds),
+  );
 
   return { cards, total, freeRemaining };
+}
+
+type FeedBaseChapter = Awaited<ReturnType<typeof loadFeedBaseUncached>>["chapters"][number];
+
+function toFeedCard(
+  chapter: FeedBaseChapter,
+  now: Date,
+  viewerIsPremium: boolean,
+  paywalledChapterIds: Set<string>,
+  spendIds: Set<string>,
+): ChapterFeedCard {
+  const firstPage = chapter.pages[0]?.imageUrl ?? null;
+  const poster =
+    chapter.manga.defaultPoster ??
+    chapter.manga.homeCoverImage ??
+    chapter.manga.coverImage ??
+    null;
+  const publishedAt = new Date(chapter.publishedAt);
+
+  return {
+    chapterId: chapter.id,
+    chapterNumber: chapter.chapterNumber,
+    mangaId: chapter.manga.id,
+    mangaTitle: chapter.manga.mangaName,
+    titleFont: chapter.manga.titleFont ?? null,
+    status: chapter.manga.status,
+    genre: chapter.manga.genres[0]?.genre.name ?? "Манга",
+    imageUrl: chapter.coverImage ?? firstPage ?? poster,
+    imagePosition: !chapter.coverImage && firstPage ? "top" : "center",
+    timeLabel: formatRelativeMn(publishedAt, now),
+    publishedAt: chapter.publishedAt,
+    isPaywalled: !viewerIsPremium && paywalledChapterIds.has(chapter.id),
+    spendsFreeRead: spendIds.has(chapter.id),
+  };
+}
+
+/**
+ * The homepage rail: the newest chapter of each of the most recently updated
+ * series, one card per series. When the owner uploads a batch (say chapters
+ * 46–85 at once) the card shows the range instead of the rail filling with
+ * that one series. "A batch" is every chapter of the series published within
+ * three days before its newest. /updates keeps every chapter as its own card.
+ */
+async function loadSeriesFeedBaseUncached(take: number) {
+  const rows = await prisma.$queryRaw<
+    Array<{ id: string; batch: number; fromNumber: number }>
+  >(Prisma.sql`
+    WITH ready AS (
+      SELECT c.id, c."mangaId", c."chapterNumber", c."publishedAt"
+      FROM "public"."Chapter" c
+      WHERE c."publishedAt" <= now()
+        AND EXISTS (SELECT 1 FROM "public"."Page" p WHERE p."chapterId" = c.id)
+    ),
+    latest AS (
+      SELECT DISTINCT ON ("mangaId") id, "mangaId", "publishedAt"
+      FROM ready
+      ORDER BY "mangaId", "publishedAt" DESC, "chapterNumber" DESC
+    )
+    SELECT l.id,
+      (SELECT COUNT(*)::int FROM ready r
+        WHERE r."mangaId" = l."mangaId"
+          AND r."publishedAt" > l."publishedAt" - interval '3 days') AS batch,
+      (SELECT MIN(r."chapterNumber") FROM ready r
+        WHERE r."mangaId" = l."mangaId"
+          AND r."publishedAt" > l."publishedAt" - interval '3 days') AS "fromNumber"
+    FROM latest l
+    ORDER BY l."publishedAt" DESC
+    LIMIT ${take}
+  `);
+
+  if (rows.length === 0) {
+    return { chapters: [], groups: [], paywalledChapterIds: [] as string[] };
+  }
+
+  const ids = rows.map((row) => row.id);
+  const found = await prisma.chapter.findMany({
+    where: { id: { in: ids } },
+    select: FEED_CHAPTER_SELECT,
+  });
+  const byId = new Map(found.map((chapter) => [chapter.id, chapter]));
+  const paywalledChapterIds = await findPaywalledChapterIds(ids);
+
+  return {
+    chapters: ids.flatMap((id) => {
+      const chapter = byId.get(id);
+      return chapter
+        ? [{ ...chapter, publishedAt: chapter.publishedAt.toISOString() }]
+        : [];
+    }),
+    groups: rows.map((row) => ({
+      id: row.id,
+      batch: Number(row.batch),
+      fromNumber: Number(row.fromNumber),
+    })),
+    paywalledChapterIds: [...paywalledChapterIds],
+  };
+}
+
+const loadSeriesFeedBase = unstable_cache(
+  loadSeriesFeedBaseUncached,
+  ["series-feed-base-v1"],
+  { revalidate: 60, tags: [CATALOG_TAG] },
+);
+
+export async function loadSeriesFeed({
+  take,
+  viewer,
+}: {
+  take: number;
+  viewer: { id: string; premiumUntil: Date | null } | null;
+}): Promise<ChapterFeed> {
+  const now = new Date();
+  const base = await loadSeriesFeedBase(take);
+
+  if (base.chapters.length === 0) {
+    return { cards: [], total: 0, freeRemaining: 0 };
+  }
+
+  const chapterIds = base.chapters.map((chapter) => chapter.id);
+  const paywalledChapterIds = new Set(base.paywalledChapterIds);
+  const flags = await getViewerFeedFlags(viewer, chapterIds, paywalledChapterIds);
+  const spendIds = new Set(flags.spendIds);
+  const groups = new Map(base.groups.map((group) => [group.id, group]));
+
+  const cards = base.chapters.map((chapter) => {
+    const card = toFeedCard(chapter, now, flags.premium, paywalledChapterIds, spendIds);
+    const group = groups.get(chapter.id);
+    return group && group.batch > 1
+      ? { ...card, groupedCount: group.batch, groupedFrom: group.fromNumber }
+      : card;
+  });
+
+  return { cards, total: cards.length, freeRemaining: flags.freeRemaining };
 }
 
 /**
@@ -258,30 +371,3 @@ export async function getViewerFeedFlags(
   };
 }
 
-/**
- * One card per series: when the owner uploads a batch (say chapters 76–85 at
- * once) the homepage rail would otherwise be ten cards of the same series.
- * Keeps the newest chapter of each series, in feed order, and records how many
- * chapters it stands for. /updates keeps every chapter as its own card.
- */
-export function groupFeedBySeries(
-  cards: ChapterFeedCard[],
-  limit: number,
-): ChapterFeedCard[] {
-  const bySeries = new Map<string, ChapterFeedCard>();
-
-  for (const card of cards) {
-    const existing = bySeries.get(card.mangaId);
-    if (!existing) {
-      if (bySeries.size >= limit) continue;
-      bySeries.set(card.mangaId, { ...card, groupedCount: 1, groupedFrom: card.chapterNumber });
-      continue;
-    }
-    existing.groupedCount = (existing.groupedCount ?? 1) + 1;
-    existing.groupedFrom = Math.min(existing.groupedFrom ?? card.chapterNumber, card.chapterNumber);
-  }
-
-  return [...bySeries.values()].map((card) =>
-    card.groupedCount === 1 ? { ...card, groupedCount: undefined, groupedFrom: undefined } : card,
-  );
-}
