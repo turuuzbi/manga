@@ -1,0 +1,78 @@
+/*
+ * Accent colours a reader can pick in the footer (lib/accent.ts). Each one
+ * replaces only the rose pair the pages draw buttons, links and marks from;
+ * paper, text and gold stay the theme's. The doubled attributes outrank the
+ * theme blocks in globals.css, HomeLanding and the Christmas skin.
+ */
+
+html[data-accent="ocean"][data-theme] body :is(.yume-surface, .yume-home) {
+  --home-rose: #4f8fce;
+  --home-rose-deep: #1f5f9e;
+  --manga-accent: #1f5f9e;
+  --fill-a: #2b75bd;
+  --fill-b: #174a80;
+}
+html[data-accent="ocean"][data-theme] {
+  --manga-brand-a: #2b75bd;
+  --manga-brand-b: #174a80;
+  --christmas-fill: linear-gradient(135deg, #2b75bd 0%, #174a80 100%);
+}
+html[data-accent="ocean"][data-theme="dark"] body :is(.yume-surface, .yume-home) {
+  --home-rose: #7fb2e6;
+  --home-rose-deep: #a9cdf2;
+  --manga-accent: #a9cdf2;
+}
+
+html[data-accent="forest"][data-theme] body :is(.yume-surface, .yume-home) {
+  --home-rose: #4d9a75;
+  --home-rose-deep: #1f6a48;
+  --manga-accent: #1f6a48;
+  --fill-a: #2f855e;
+  --fill-b: #184f37;
+}
+html[data-accent="forest"][data-theme] {
+  --manga-brand-a: #2f855e;
+  --manga-brand-b: #184f37;
+  --christmas-fill: linear-gradient(135deg, #2f855e 0%, #184f37 100%);
+}
+html[data-accent="forest"][data-theme="dark"] body :is(.yume-surface, .yume-home) {
+  --home-rose: #7cc4a0;
+  --home-rose-deep: #a6dcc0;
+  --manga-accent: #a6dcc0;
+}
+
+html[data-accent="violet"][data-theme] body :is(.yume-surface, .yume-home) {
+  --home-rose: #9a72cf;
+  --home-rose-deep: #6639a3;
+  --manga-accent: #6639a3;
+  --fill-a: #7d4fbd;
+  --fill-b: #4d2983;
+}
+html[data-accent="violet"][data-theme] {
+  --manga-brand-a: #7d4fbd;
+  --manga-brand-b: #4d2983;
+  --christmas-fill: linear-gradient(135deg, #7d4fbd 0%, #4d2983 100%);
+}
+html[data-accent="violet"][data-theme="dark"] body :is(.yume-surface, .yume-home) {
+  --home-rose: #b99ae6;
+  --home-rose-deep: #d2bcf3;
+  --manga-accent: #d2bcf3;
+}
+
+html[data-accent="amber"][data-theme] body :is(.yume-surface, .yume-home) {
+  --home-rose: #d08a3e;
+  --home-rose-deep: #99500a;
+  --manga-accent: #99500a;
+  --fill-a: #bf6a17;
+  --fill-b: #7d3f05;
+}
+html[data-accent="amber"][data-theme] {
+  --manga-brand-a: #bf6a17;
+  --manga-brand-b: #7d3f05;
+  --christmas-fill: linear-gradient(135deg, #bf6a17 0%, #7d3f05 100%);
+}
+html[data-accent="amber"][data-theme="dark"] body :is(.yume-surface, .yume-home) {
+  --home-rose: #e0a765;
+  --home-rose-deep: #efc592;
+  --manga-accent: #efc592;
+}

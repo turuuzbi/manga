@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
+  Bookmark,
+  BookmarkCheck,
   ChevronLeft,
   ChevronRight,
   Crown,
@@ -27,6 +29,9 @@ import {
 } from "@/app/_components/FreeReadConfirm";
 import { FREE_CHAPTERS_PER_DAY } from "@/lib/plans";
 import { AutoScroll } from "@/app/reader/AutoScroll";
+import { RestReminder } from "@/app/reader/RestReminder";
+import { ShortcutHelp } from "@/app/reader/ShortcutHelp";
+import { readFrames, serverFrames, subscribeFrames, toggleFrame } from "@/lib/saved-frames";
 import { ChapterDrawer, type ReaderChapterEntry } from "@/app/reader/ChapterDrawer";
 import {
   ChapterEndNav,
@@ -41,9 +46,12 @@ import {
 } from "@/app/reader/reading-position";
 import {
   READER_BACKGROUNDS,
+  READER_GAPS,
   READER_WIDTHS,
   ReaderDimmer,
   ReaderSettingsButton,
+  ReaderWarmth,
+  toggleFullscreen,
   useReaderPrefs,
   type ReaderMode,
 } from "@/app/reader/ReaderSettings";
@@ -153,11 +161,16 @@ function formatChapterLabel(number: number, title: string | null) {
 const barButton =
   "flex h-14 w-14 shrink-0 items-center justify-center text-zinc-100 transition hover:bg-white/[0.08] focus-visible:bg-white/[0.12] focus-visible:outline-none";
 
-/** Bottom bar: previous, the chapter list, hands-free scrolling, next. */
+/** Bottom bar: the page slider and keep button, then previous, the chapter list, hands-free scrolling, next. */
 function ReaderBottomBar({
   previousChapter,
   currentChapterNumber,
   pageLabel,
+  pageIndex,
+  pageCount,
+  isPageSaved,
+  onSeek,
+  onSavePage,
   nextChapter,
   onChapterLinkClick,
   onOpenList,
@@ -166,6 +179,12 @@ function ReaderBottomBar({
   previousChapter: ReaderNeighbourChapter | null;
   currentChapterNumber: number;
   pageLabel: string;
+  /** Zero-based; the end screen counts as the last page. */
+  pageIndex: number;
+  pageCount: number;
+  isPageSaved: boolean;
+  onSeek: (index: number) => void;
+  onSavePage: () => void;
   nextChapter: ReaderNeighbourChapter | null;
   onChapterLinkClick: (
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -176,7 +195,33 @@ function ReaderBottomBar({
   onAutoScroll: (() => void) | null;
 }) {
   return (
-    <div className="pointer-events-auto mx-auto flex w-full max-w-md items-stretch overflow-hidden rounded-[20px] border border-[#8b6b2d]/60 bg-[#0c0c0e]/92 shadow-[0_18px_50px_rgba(0,0,0,0.45)] backdrop-blur">
+    <div className="pointer-events-auto mx-auto w-full max-w-md overflow-hidden rounded-[20px] border border-[#8b6b2d]/60 bg-[#0c0c0e]/92 shadow-[0_18px_50px_rgba(0,0,0,0.45)] backdrop-blur">
+      <div className="flex items-center gap-1 border-b border-white/10 pl-4 pr-1">
+        <input
+          type="range"
+          min={1}
+          max={Math.max(pageCount, 1)}
+          step={1}
+          value={Math.min(pageIndex + 1, Math.max(pageCount, 1))}
+          onChange={(event) => onSeek(Number(event.target.value) - 1)}
+          aria-label="Хуудас сонгох"
+          aria-valuetext={`Хуудас ${pageLabel}`}
+          className="h-11 min-w-0 flex-1 cursor-pointer accent-[#e3bd72]"
+        />
+        <button
+          type="button"
+          onClick={onSavePage}
+          aria-pressed={isPageSaved}
+          aria-label={isPageSaved ? "Кадраас хасах" : "Хуудсыг кадрт хадгалах"}
+          title={isPageSaved ? "Кадраас хасах" : "Хуудсыг кадрт хадгалах"}
+          className={`flex h-11 w-12 shrink-0 items-center justify-center rounded-full transition hover:bg-white/[0.08] focus-visible:bg-white/[0.12] focus-visible:outline-none ${
+            isPageSaved ? "text-[#e3bd72]" : "text-zinc-200"
+          }`}
+        >
+          {isPageSaved ? <BookmarkCheck size={20} /> : <Bookmark size={20} />}
+        </button>
+      </div>
+      <div className="flex items-stretch">
       {previousChapter ? (
         <Link
           href={`/reader/${previousChapter.id}`}
@@ -239,6 +284,7 @@ function ReaderBottomBar({
           <ChevronRight size={21} />
         </span>
       )}
+      </div>
     </div>
   );
 }
@@ -484,6 +530,9 @@ export function ReaderExperience({
   const chapterEndRef = useRef<HTMLDivElement>(null);
   const [autoScrolling, setAutoScrolling] = useState(false);
   const [listOpen, setListOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [notice, setNotice] = useState<{ text: string; album: boolean } | null>(null);
+  const frames = useSyncExternalStore(subscribeFrames, readFrames, serverFrames);
   const [resumeAt, setResumeAt] = useState<ReadingPosition | null>(null);
   const chromeHideTimeoutRef = useRef<number | null>(null);
   const router = useRouter();
@@ -537,6 +586,7 @@ export function ReaderExperience({
   }
 
   const closeList = useCallback(() => setListOpen(false), []);
+  const closeHelp = useCallback(() => setHelpOpen(false), []);
 
   function changeMode(mode: ReaderMode) {
     setAutoScrolling(false);
@@ -560,6 +610,114 @@ export function ReaderExperience({
     }
     setResumeAt(null);
   }
+
+  /** Jumps to a page: the slider, and J/K on a keyboard. */
+  function seekPage(index: number) {
+    const target = Math.min(Math.max(index, 0), Math.max(pages.length - 1, 0));
+    setResumeAt(null);
+    setCurrentPage(target);
+    if (readerMode === "scroll") {
+      const box = pageRefs.current[target]?.getBoundingClientRect();
+      // A page shorter than the screen goes in the middle, so it is also the one
+      // the page count settles on.
+      const lead = box ? Math.max(0, (window.innerHeight - box.height) / 2) : 0;
+      if (box) window.scrollTo({ top: window.scrollY + box.top - lead, behavior: "instant" });
+    }
+  }
+
+  /** The same way on as the bar's links, asking before a free unlock is spent. */
+  function openNeighbour(target: ReaderNeighbourChapter | null) {
+    if (!target) return;
+    if (target.spendsFreeRead && (freeRemaining ?? 0) > 0) {
+      setConfirming(target);
+    } else {
+      router.push(`/reader/${target.id}`);
+    }
+  }
+
+  const shownPage = pages[Math.min(currentPage, pages.length - 1)] ?? null;
+  const isPageSaved = shownPage !== null && frames.some((frame) => frame.id === shownPage.id);
+
+  function saveShownPage() {
+    if (!shownPage) return;
+    // A webtoon page can be many screens tall, so remember which part was up.
+    let focus = 0;
+    const box = pageRefs.current[pages.indexOf(shownPage)]?.getBoundingClientRect();
+    if (readerMode === "scroll" && box && box.height > window.innerHeight) {
+      focus = Math.min(1, Math.max(0, -box.top / (box.height - window.innerHeight)));
+    }
+    const result = toggleFrame({
+      id: shownPage.id,
+      imageUrl: shownPage.imageUrl,
+      width: shownPage.width ?? null,
+      height: shownPage.height ?? null,
+      focus,
+      mangaId: manga.id,
+      mangaName: manga.name,
+      chapterId: chapter.id,
+      chapterNumber: chapter.number,
+      pageNumber: shownPage.pageNumber,
+      savedAt: Date.now(),
+    });
+    setNotice(
+      result === "saved"
+        ? { text: "Кадрт хадгаллаа", album: true }
+        : result === "removed"
+          ? { text: "Кадраас хаслаа", album: false }
+          : { text: "Энэ хөтөч хадгалахыг зөвшөөрөхгүй байна", album: false },
+    );
+  }
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  // Keyboard shortcuts. Matched on the key's place (event.code), so they work
+  // the same with the Mongolian layout on.
+  const shortcutsRef = useRef<(event: KeyboardEvent) => void>(() => undefined);
+  useEffect(() => {
+    shortcutsRef.current = (event) => {
+      if (
+        warningPending || listOpen || confirming || event.ctrlKey || event.metaKey || event.altKey ||
+        (event.target instanceof HTMLElement &&
+          event.target.closest("input:not([type='range']), textarea, select, [contenteditable='true'], [role='dialog']"))
+      ) {
+        return;
+      }
+      const actions: Record<string, () => void> = {
+        KeyJ: () => seekPage(currentPage + 1),
+        KeyK: () => seekPage(currentPage - 1),
+        KeyN: () => openNeighbour(nextChapter),
+        KeyP: () => openNeighbour(previousChapter),
+        KeyL: () => setListOpen(true),
+        KeyS: saveShownPage,
+        KeyF: toggleFullscreen,
+        KeyH: () => setShowChrome((value) => !value),
+        KeyA: () => {
+          if (autoScrolling) {
+            stopAutoScroll();
+          } else if (readerMode === "scroll") {
+            setResumeAt(null);
+            setShowChrome(false);
+            setAutoScrolling(true);
+          }
+        },
+        Slash: () => setHelpOpen((open) => !open),
+      };
+      const action = actions[event.code];
+      if (action && !event.repeat) {
+        event.preventDefault();
+        action();
+      }
+    };
+  });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => shortcutsRef.current(event);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // Mark this chapter as read once the reader actually mounts in the browser.
   // The series is resolved server-side from the chapter, so it is not passed.
@@ -811,6 +969,7 @@ export function ReaderExperience({
       style={{ backgroundColor: pageBackground }}
     >
       <ReaderDimmer brightness={prefs.brightness} />
+      <ReaderWarmth warmth={prefs.warmth} />
       <div className="fixed inset-0 bg-[radial-gradient(circle_at_top,rgba(249,115,22,0.08),transparent_28%),radial-gradient(circle_at_bottom,rgba(56,189,248,0.08),transparent_24%)]" />
       <ReadingProgress
         mode={readerMode}
@@ -861,13 +1020,14 @@ export function ReaderExperience({
             prefs={prefs}
             mode={readerMode}
             onModeChange={changeMode}
+            onShowShortcuts={() => setHelpOpen(true)}
           />
         </div>
       </header>
 
       {readerMode === "scroll" ? (
         <main
-          className="relative z-10 mx-auto flex min-h-screen w-full flex-col px-0 pb-28 pt-14 transition-[max-width]"
+          className="relative z-10 mx-auto flex min-h-screen w-full flex-col px-0 pb-36 pt-14 transition-[max-width]"
           style={{ maxWidth: scrollWidth }}
           onClick={toggleChrome}
         >
@@ -880,7 +1040,10 @@ export function ReaderExperience({
                 }}
                 data-page-index={index}
                 className="overflow-hidden"
-                style={{ backgroundColor: pageBackground }}
+                style={{
+                  backgroundColor: pageBackground,
+                  marginTop: index > 0 ? READER_GAPS[prefs.gap] : 0,
+                }}
               >
                 <ReaderPageImage
                   page={page}
@@ -984,6 +1147,11 @@ export function ReaderExperience({
           previousChapter={previousChapter}
           currentChapterNumber={chapter.number}
           pageLabel={pageLabel}
+          pageIndex={currentPage}
+          pageCount={pages.length}
+          isPageSaved={isPageSaved}
+          onSeek={seekPage}
+          onSavePage={saveShownPage}
           nextChapter={nextChapter}
           onChapterLinkClick={handleChapterLinkClick}
           onOpenList={() => setListOpen(true)}
@@ -1025,6 +1193,23 @@ export function ReaderExperience({
           </button>
         </div>
       ) : null}
+
+      {notice ? (
+        <div
+          role="status"
+          className="fixed inset-x-0 bottom-[calc(132px+env(safe-area-inset-bottom,0px))] z-50 mx-auto flex w-fit max-w-[calc(100vw-24px)] items-center gap-3 rounded-full bg-[#f6e7d2] px-5 py-3 text-[14px] font-semibold text-[#33211a] shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
+        >
+          {notice.text}
+          {notice.album ? (
+            <Link href="/frames" prefetch={false} className="font-bold text-[#8f1d2e] underline underline-offset-4">
+              Кадрууд үзэх
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
+
+      <RestReminder minutes={Number(prefs.rest)} />
+      {helpOpen ? <ShortcutHelp onClose={closeHelp} /> : null}
 
       {listOpen ? (
         <ChapterDrawer

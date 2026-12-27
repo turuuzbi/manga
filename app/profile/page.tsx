@@ -23,6 +23,7 @@ import {
 } from "@/app/_components/ReadingStatsGrid";
 import { loadReadingStats } from "@/lib/reading-stats";
 import { loadBadges } from "@/lib/badges";
+import { DAILY_GOAL_STYLES, DailyGoal } from "@/app/profile/DailyGoal";
 import { BADGE_STYLES, BadgeShelf } from "@/app/profile/BadgeShelf";
 import {
   READING_CALENDAR_STYLES,
@@ -91,6 +92,7 @@ export default async function ProfilePage() {
           GALLERY_STYLES +
           READING_STATS_STYLES +
           READING_CALENDAR_STYLES +
+          DAILY_GOAL_STYLES +
           BADGE_STYLES}</style>
 
       <div className="yume-surface yume-profile relative min-h-screen">
@@ -113,6 +115,7 @@ export default async function ProfilePage() {
           <section id="stats" className="mt-6 scroll-mt-24">
             <SectionHeader eyebrow="Уншлага" title="Миний статистик" />
             <ReadingStatsGrid stats={stats} />
+            <DailyGoal week={stats.calendar.slice(-7)} today={stats.today} />
             <ReadingCalendar today={stats.today} calendar={stats.calendar} />
             {isRecapSeason() ? (
               <Link

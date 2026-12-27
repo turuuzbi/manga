@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { History, Search, X } from "lucide-react";
 import { thumb } from "@/lib/thumb";
 import { STATUS_LABELS, type MangaStatusValue } from "@/app/_components/MangaPosterCard";
 
@@ -14,10 +14,47 @@ type Suggestion = {
   cover: string | null;
 };
 
+const recentStorageKey = "yume-recent-searches";
+const MAX_RECENT = 6;
+
+function readRecent(): string[] {
+  try {
+    const value: unknown = JSON.parse(window.localStorage.getItem(recentStorageKey) ?? "[]");
+    return Array.isArray(value)
+      ? value.filter((entry): entry is string => typeof entry === "string").slice(0, MAX_RECENT)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeRecent(entries: string[]) {
+  try {
+    window.localStorage.setItem(recentStorageKey, JSON.stringify(entries.slice(0, MAX_RECENT)));
+  } catch {
+    // Storage blocked: nothing to show next time.
+  }
+}
+
+/** Asked for once per visit, the first time a search box is opened. */
+let popularRequest: Promise<Suggestion[]> | null = null;
+
+function loadPopular() {
+  popularRequest ??= fetch("/api/search?popular=1")
+    .then((response) => response.json() as Promise<{ results?: Suggestion[] }>)
+    .then((data) => data.results ?? [])
+    .catch(() => {
+      popularRequest = null;
+      return [];
+    });
+  return popularRequest;
+}
+
 /**
  * The top bar's search box. Typing two or more letters shows up to six
  * matching series under the box; Enter with nothing picked still goes to the
- * full library search, so it works without JavaScript too.
+ * full library search, so it works without JavaScript too. Before anything is
+ * typed the panel offers the last searches and the most read series.
  */
 export function SearchSuggest({
   placeholder,
@@ -26,6 +63,9 @@ export function SearchSuggest({
   inputStyle,
   iconTop,
   onFocusChange,
+  autoFocus = false,
+  inline = false,
+  onDone,
 }: {
   placeholder: string;
   className?: string;
@@ -33,12 +73,19 @@ export function SearchSuggest({
   inputStyle?: CSSProperties;
   iconTop?: number;
   onFocusChange?: (focused: boolean) => void;
+  autoFocus?: boolean;
+  /** The panel sits in the page under the box (the phone search screen) and stays open. */
+  inline?: boolean;
+  /** Called when a result was picked or Escape pressed. */
+  onDone?: () => void;
 }) {
   const router = useRouter();
   const listId = useId();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Suggestion[]>([]);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(inline);
+  const [recent, setRecent] = useState<string[]>([]);
+  const [popular, setPopular] = useState<Suggestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [active, setActive] = useState(-1);
   const wrapRef = useRef<HTMLFormElement>(null);
@@ -83,6 +130,19 @@ export function SearchSuggest({
   useEffect(() => {
     if (!open) return;
 
+    let cancelled = false;
+    setRecent(readRecent());
+    void loadPopular().then((results) => {
+      if (!cancelled) setPopular(results);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || inline) return;
+
     function handlePointer(event: PointerEvent) {
       if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) {
         setOpen(false);
@@ -91,34 +151,46 @@ export function SearchSuggest({
 
     document.addEventListener("pointerdown", handlePointer);
     return () => document.removeEventListener("pointerdown", handlePointer);
-  }, [open]);
+  }, [open, inline]);
 
   const trimmed = query.trim();
-  const showPanel = open && trimmed.length >= 2;
+  const isSearching = trimmed.length >= 2;
+  const showPanel = open && (isSearching || recent.length > 0 || popular.length > 0);
+  // The arrow keys walk whichever list is up.
+  const listed = isSearching ? results : popular;
+
+  function remember(text: string) {
+    const value = text.trim();
+    if (value.length < 2) return;
+    writeRecent([value, ...readRecent().filter((entry) => entry.toLowerCase() !== value.toLowerCase())]);
+  }
 
   function go(id: string) {
-    setOpen(false);
+    if (isSearching) remember(trimmed);
+    if (!inline) setOpen(false);
     setQuery("");
+    onDone?.();
     router.push(`/manga/${id}`);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Escape") {
-      setOpen(false);
+      if (inline) onDone?.();
+      else setOpen(false);
       return;
     }
 
-    if (!showPanel || results.length === 0) return;
+    if (!showPanel || listed.length === 0) return;
 
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActive((index) => (index + 1) % results.length);
+      setActive((index) => (index + 1) % listed.length);
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      setActive((index) => (index <= 0 ? results.length - 1 : index - 1));
+      setActive((index) => (index <= 0 ? listed.length - 1 : index - 1));
     } else if (event.key === "Enter" && active >= 0) {
       event.preventDefault();
-      go(results[active].id);
+      go(listed[active].id);
     }
   }
 
@@ -127,7 +199,9 @@ export function SearchSuggest({
       ref={wrapRef}
       action="/manga"
       role="search"
-      className={`yu-suggest ${className ?? ""}`}
+      className={`yu-suggest${inline ? " is-inline" : ""} ${className ?? ""}`}
+      // The form then opens the library page itself, so nothing is closed here.
+      onSubmit={() => remember(trimmed)}
     >
       <Search
         size={13}
@@ -145,6 +219,7 @@ export function SearchSuggest({
         aria-label="Хайх"
         placeholder={placeholder}
         autoComplete="off"
+        autoFocus={autoFocus}
         role="combobox"
         aria-expanded={showPanel}
         aria-controls={listId}
@@ -153,6 +228,7 @@ export function SearchSuggest({
         value={query}
         onChange={(event) => {
           setQuery(event.target.value);
+          setActive(-1);
           setOpen(true);
         }}
         onFocus={() => {
@@ -164,11 +240,43 @@ export function SearchSuggest({
         className={inputClassName}
         style={inputStyle}
       />
+      {inline && query ? (
+        <button type="button" className="yu-suggest-clear" aria-label="Арилгах" onClick={() => setQuery("")}>
+          <X size={17} />
+        </button>
+      ) : null}
 
       {showPanel ? (
         <div className="yu-suggest-panel">
-          <ul id={listId} role="listbox" aria-label="Хайлтын санал">
-            {results.map((item, index) => {
+          {!isSearching && recent.length > 0 ? (
+            <div className="yu-recent">
+              <p className="yu-suggest-head">
+                Сүүлд хайсан
+                <button
+                  type="button"
+                  onClick={() => {
+                    writeRecent([]);
+                    setRecent([]);
+                  }}
+                >
+                  Арилгах
+                </button>
+              </p>
+              <div className="yu-recent-list">
+                {recent.map((entry) => (
+                  <button key={entry} type="button" onClick={() => setQuery(entry)}>
+                    <History size={13} />
+                    {entry}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          {!isSearching && popular.length > 0 ? (
+            <p className="yu-suggest-head">Их уншигддаг</p>
+          ) : null}
+          <ul id={listId} role="listbox" aria-label={isSearching ? "Хайлтын санал" : "Их уншигддаг"}>
+            {listed.map((item, index) => {
               const cover = thumb(item.cover, 128);
 
               return (
@@ -204,16 +312,18 @@ export function SearchSuggest({
             })}
           </ul>
 
-          {!loading && results.length === 0 ? (
+          {isSearching && !loading && results.length === 0 ? (
             <p className="yu-suggest-empty">Илэрц олдсонгүй</p>
           ) : null}
-          {loading && results.length === 0 ? (
+          {isSearching && loading && results.length === 0 ? (
             <p className="yu-suggest-empty">Хайж байна...</p>
           ) : null}
 
-          <button type="submit" className="yu-suggest-all">
-            «{trimmed}» бүх илэрцийг харах
-          </button>
+          {isSearching ? (
+            <button type="submit" className="yu-suggest-all">
+              «{trimmed}» бүх илэрцийг харах
+            </button>
+          ) : null}
         </div>
       ) : null}
     </form>

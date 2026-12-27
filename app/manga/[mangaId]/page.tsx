@@ -27,6 +27,10 @@ import { SITE_NAME, metaDescription } from "@/lib/site";
 import { formatDateDots } from "@/lib/relative-time";
 import { SiteFooter } from "@/app/_components/SiteFooter";
 import { SimilarSeries } from "@/app/manga/[mangaId]/SimilarSeries";
+import { SeriesProgress } from "@/app/manga/[mangaId]/SeriesProgress";
+import { SeriesMood } from "@/app/manga/[mangaId]/SeriesMood";
+import { RememberSeries } from "@/app/manga/[mangaId]/RememberSeries";
+import { SERIES_EXTRA_STYLES } from "@/app/manga/[mangaId]/series-extras";
 import { RatingStars } from "@/app/manga/[mangaId]/SeriesEngagement";
 
 export const dynamic = "force-dynamic";
@@ -451,7 +455,7 @@ const PREVIEW_STYLES = `
   font-family: var(--font-label), serif; font-style: normal;
   font-size: 9.5px; letter-spacing: 0.16em; line-height: 1.2;
   color: #fff;
-  background: linear-gradient(135deg, #e8637e 0%, #b8405c 100%);
+  background: linear-gradient(135deg, var(--fill-a, #e8637e), var(--fill-b, #b8405c));
   box-shadow: 0 6px 14px -8px var(--home-rose-deep);
 }
 .yume-detail .yd-chapter-meta {
@@ -1007,6 +1011,8 @@ export default async function MangaPreviewPage({
   return (
     <div className="yume-surface yume-detail relative min-h-screen">
       <style>{PREVIEW_STYLES}</style>
+      <style>{SERIES_EXTRA_STYLES}</style>
+      <RememberSeries id={manga.id} title={manga.mangaName} coverUrl={heroCover} />
       <ChristmasFrame />
 
       <MangaTopNav
@@ -1039,6 +1045,13 @@ export default async function MangaPreviewPage({
           firstChapterId={firstReadableChapter?.id ?? null}
           canChoosePoster={canChoosePoster}
           isSaved={Boolean(myBookmark)}
+          story={{
+            title: manga.mangaName,
+            coverUrl: heroCover,
+            genres: manga.genres.map((entry) => entry.genre.name),
+            statusLabel: formatStatusLabel(manga.status),
+            chapterCount: manga.chapters.length,
+          }}
         />
 
         {readBarChapter ? (
@@ -1094,11 +1107,18 @@ export default async function MangaPreviewPage({
 
         {/* Chapters */}
         <section className="motion-ink-up motion-ink-up-delay-3 yd-panel">
+          <SeriesProgress chapters={chapterItems} />
           <ChapterList
             items={chapterItems}
             freeRemaining={freeReadState?.remaining ?? 0}
           />
         </section>
+
+        <SeriesMood
+          mangaId={manga.id}
+          freeSpendChapterIds={freeSpendChapterIds}
+          freeRemaining={freeReadState?.remaining ?? 0}
+        />
 
         <CommentsSection
           mangaId={manga.id}

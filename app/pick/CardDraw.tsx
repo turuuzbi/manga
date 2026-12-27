@@ -98,7 +98,7 @@ export const CARD_DRAW_STYLES = `
   padding: 13px 22px; border-radius: 999px; cursor: pointer; text-decoration: none;
   font: inherit; font-size: 14.5px; font-weight: 700;
 }
-.ypk-btn.is-main { color: #fff; border: 1px solid transparent; background: linear-gradient(135deg, #cf4a68 0%, #a83350 100%); }
+.ypk-btn.is-main { color: #fff; border: 1px solid transparent; background: linear-gradient(135deg, var(--fill-a, #cf4a68), var(--fill-b, #a83350)); }
 .ypk-btn.is-quiet { color: var(--home-plum); background: var(--home-paper); border: 1px solid var(--home-line-strong); }
 .ypk-btn:focus-visible { outline: 3px solid var(--home-gold); outline-offset: 3px; }
 .ypk-none { margin-top: 40px; text-align: center; color: var(--home-plum-soft); }

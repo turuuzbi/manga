@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Instagram } from "lucide-react";
 import { SCHEDULE_HREF } from "@/lib/schedule";
 import { FloatingActions } from "@/app/_components/FloatingActions";
+import { AccentPicker } from "@/app/_components/AccentPicker";
 import { InstallAppButton } from "@/app/_components/InstallAppButton";
 import { PhoneTabBar } from "@/app/_components/PhoneTabBar";
 
@@ -9,10 +10,13 @@ const INSTAGRAM_HANDLE = "yume_orchuulagch";
 
 const FOOTER_LINKS = [
   { label: "Сан", href: "/manga" },
+  { label: "Төрлүүд", href: "/genres" },
   { label: "Сүүлийн шинэчлэл", href: "/updates" },
   { label: "Шилдэг", href: "/ranking" },
   { label: "Мэдээ", href: "/news" },
   { label: "Хуваарь", href: SCHEDULE_HREF },
+  { label: "Хөзөр татах", href: "/pick" },
+  { label: "Миний кадрууд", href: "/frames" },
   { label: "Багц", href: "/subscribe" },
   { label: "Нууцлалын бодлого", href: "/privacy" },
 ];
@@ -61,12 +65,20 @@ main:has(+ .yume-footer) { min-height: calc(100svh - 250px); }
   border-color: var(--home-rose); color: var(--home-rose-deep);
 }
 .yume-footer-end { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.yac { display: flex; align-items: center; margin-right: 6px; font-size: 13px; font-weight: 600; }
+.yac > span { margin-right: 6px; }
+.yac button { display: flex; align-items: center; justify-content: center; width: 32px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer; }
+.yac i { display: block; width: 18px; height: 18px; border-radius: 999px; transition: transform 0.2s; }
+.yac button:hover i { transform: scale(1.18); }
+.yac button[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--home-paper, #fff), 0 0 0 4px currentColor; }
+.yac button { color: var(--home-plum); }
+.yac button:focus-visible { outline: 2px solid var(--home-gold); outline-offset: -2px; border-radius: 10px; }
 .yume-install { position: relative; }
 .yume-footer .yume-install-btn {
   display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
   padding: 7px 13px; border-radius: 999px; border: 1px solid transparent;
   font: inherit; font-size: 13px; font-weight: 600; color: #fff;
-  background: linear-gradient(135deg, #e8637e, #b8405c);
+  background: linear-gradient(135deg, var(--fill-a, #e8637e), var(--fill-b, #b8405c));
 }
 .yume-install-help {
   position: absolute; right: 0; bottom: calc(100% + 10px); width: 250px;
@@ -111,6 +123,7 @@ export function SiteFooter({ shareTitle }: { shareTitle?: string } = {}) {
         </nav>
 
         <div className="yume-footer-end">
+        <AccentPicker />
         <InstallAppButton />
         <a
           href={`https://instagram.com/${INSTAGRAM_HANDLE}`}

@@ -7,11 +7,13 @@ import {
   THEMES,
   THEME_STORAGE_KEY,
 } from "@/lib/theme";
+import { ACCENTS, ACCENT_STORAGE_KEY, DEFAULT_ACCENT } from "@/lib/accent";
 import { USER_BG_STORAGE_KEY } from "@/lib/news-client";
 import { NewsNotifier } from "@/app/_components/NewsNotifier";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./fonts.css";
 import "./globals.css";
+import "./accents.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -81,6 +83,10 @@ export default function RootLayout({
                       : saved;
                   document.documentElement.dataset.theme = theme;
                   if (christmas) document.documentElement.dataset.season = "christmas";
+                  var accent = window.localStorage.getItem(${JSON.stringify(ACCENT_STORAGE_KEY)});
+                  if (accent && accent !== ${JSON.stringify(DEFAULT_ACCENT)} && ${JSON.stringify(ACCENTS)}.indexOf(accent) !== -1) {
+                    document.documentElement.dataset.accent = accent;
+                  }
                   var bg = window.localStorage.getItem(${JSON.stringify(USER_BG_STORAGE_KEY)});
                   if (bg && /^https:\\/\\//.test(bg)) {
                     document.documentElement.style.setProperty(

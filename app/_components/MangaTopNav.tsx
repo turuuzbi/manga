@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookMarked, Crown, ImageIcon, Menu, Moon, Shield, Snowflake, Sun, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { BookMarked, Crown, ImageIcon, Menu, Moon, Search, Shield, Snowflake, Sun, X } from "lucide-react";
 import { useNewsState } from "@/app/_components/NewsNotifier";
 import {
   SignInButton,
@@ -95,6 +96,7 @@ export function MangaTopNav({
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const news = useNewsState();
   const { unreadCount } = news;
   const isAdmin = isAdminProp ?? news.isAdmin;
@@ -253,6 +255,26 @@ export function MangaTopNav({
           {renderThemeButton()}
 
           {showSearch ? (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setSearchOpen(true);
+              }}
+              aria-label="Хайх"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border-2 lg:hidden"
+              style={{
+                borderColor: "var(--manga-border)",
+                background: "var(--manga-paper)",
+                color: "var(--manga-text)",
+                boxShadow: "2px 2px 0 var(--manga-shadow)",
+              }}
+            >
+              <Search size={16} />
+            </button>
+          ) : null}
+
+          {showSearch ? (
             <SearchSuggest
               placeholder={searchPlaceholder}
               className="relative hidden items-center lg:flex"
@@ -347,7 +369,7 @@ export function MangaTopNav({
             }}
             onClick={() => setMobileMenuOpen((value) => !value)}
             aria-label={
-              (mobileMenuOpen ? "Close menu" : "Open menu") +
+              (mobileMenuOpen ? "Цэс хаах" : "Цэс нээх") +
               (unreadCount > 0 ? ` — ${unreadCount} шинэ мэдээ` : "")
             }
           >
@@ -426,6 +448,28 @@ export function MangaTopNav({
             </Link>
           </SignedIn>
 
+          {[
+            { href: "/genres", label: "Төрлүүд" },
+            { href: "/pick", label: "Хөзөр татах" },
+            { href: "/frames", label: "Миний кадрууд" },
+          ].map((entry) => (
+            <Link
+              key={entry.href}
+              href={entry.href}
+              prefetch={false}
+              onClick={() => setMobileMenuOpen(false)}
+              className="inline-flex items-center gap-2"
+              style={{
+                fontSize: 14,
+                fontWeight: 700,
+                color: "var(--manga-muted)",
+                textDecoration: "none",
+              }}
+            >
+              {entry.label}
+            </Link>
+          ))}
+
           <Link
             href="/subscribe"
             onClick={() => setMobileMenuOpen(false)}
@@ -474,15 +518,6 @@ export function MangaTopNav({
               </span>
             )}
           </Link>
-
-          {showSearch ? (
-            <SearchSuggest
-              placeholder={searchPlaceholder}
-              className="relative"
-              inputClassName="yu-search w-full"
-              iconTop={12}
-            />
-          ) : null}
 
           <div className="flex items-center justify-between gap-3">
             <span className="flex flex-col gap-0.5">
@@ -536,6 +571,46 @@ export function MangaTopNav({
           </SignedOut>
         </div>
       ) : null}
+
+      {/* Drawn at the page shell, not inside this bar: its blur would trap a
+          fixed layer within its own height. */}
+      {searchOpen
+        ? createPortal(
+            <SearchScreen placeholder={searchPlaceholder} onClose={() => setSearchOpen(false)} />,
+            document.querySelector(".yume-surface, .yume-home") ?? document.body,
+          )
+        : null}
     </nav>
+  );
+}
+
+/** Search on a phone: the whole screen, with the keyboard already up. */
+function SearchScreen({ placeholder, onClose }: { placeholder: string; onClose: () => void }) {
+  useEffect(() => {
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, []);
+
+  return (
+    <div className="yu-search-screen" role="dialog" aria-modal="true" aria-label="Хайх">
+      <div className="yu-search-screen-top">
+        Хайх
+        <button type="button" onClick={onClose} aria-label="Хаах">
+          <X size={22} />
+        </button>
+      </div>
+      <SearchSuggest
+        placeholder={placeholder}
+        className="relative"
+        inputClassName="yu-search"
+        iconTop={18}
+        autoFocus
+        inline
+        onDone={onClose}
+      />
+    </div>
   );
 }

@@ -605,6 +605,45 @@ html[data-user-bg] body .yume-home {
   font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left;
 }
 .yu-suggest-all:hover { text-decoration: underline; }
+.yu-suggest-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 0; padding: 9px 8px 5px; font-size: 13px; font-weight: 700; color: var(--manga-muted-2);
+}
+.yu-suggest-head button { padding: 4px 2px; border: 0; background: none; color: var(--manga-accent); font: inherit; font-size: 12.5px; cursor: pointer; }
+.yu-recent-list { display: flex; flex-wrap: wrap; gap: 7px; padding: 3px 8px 8px; }
+.yu-recent-list button {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 34px; padding: 0 12px;
+  border: 1px solid var(--manga-border); border-radius: 999px; background: none; color: inherit;
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.yu-recent-list button:hover { border-color: var(--manga-accent); }
 @media (max-width: 1023px) {
   .yu-suggest-panel { left: 0; right: 0; width: auto; }
+}
+/* The phone search screen: the panel is the page, with bigger rows to tap. */
+.yu-suggest.is-inline .yu-suggest-panel {
+  position: static; width: auto; margin-top: 12px; padding: 0;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+.yu-suggest.is-inline .yu-search { width: 100%; height: 50px; padding: 0 46px 0 42px; font-size: 16px; }
+.yu-suggest.is-inline .yu-search::-webkit-search-cancel-button { display: none; }
+.yu-suggest.is-inline .yu-suggest-cover { width: 50px; height: 68px; }
+.yu-suggest.is-inline .yu-suggest-title { font-size: 15.5px; white-space: normal; }
+.yu-suggest.is-inline .yu-suggest-meta { font-size: 13px; }
+.yu-suggest.is-inline .yu-suggest-head { font-size: 14px; }
+.yu-suggest.is-inline .yu-recent-list button { min-height: 40px; font-size: 14.5px; }
+.yu-suggest.is-inline .yu-suggest-all { padding: 14px 8px; font-size: 14px; }
+.yu-suggest-clear {
+  position: absolute; top: 3px; right: 4px; display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border: 0; border-radius: 999px; background: none; color: var(--manga-muted-2); cursor: pointer;
+}
+.yu-search-screen {
+  position: fixed; inset: 0; z-index: 95; overflow-y: auto; overscroll-behavior: contain;
+  padding: 12px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+  background: var(--home-cream, var(--manga-paper)); color: var(--manga-text);
+}
+.yu-search-screen-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 18px; font-weight: 700; }
+.yu-search-screen-top button {
+  display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -8px;
+  border: 0; border-radius: 999px; background: none; color: inherit; cursor: pointer;
 }

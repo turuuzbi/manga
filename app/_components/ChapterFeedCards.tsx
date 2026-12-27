@@ -49,7 +49,7 @@ export const CHAPTER_CARD_STYLES = `
   font-size: 9px; letter-spacing: 0.14em; line-height: 1.2;
   padding: 3px 8px; border-radius: 999px;
   color: #fff;
-  background: linear-gradient(135deg, #e8637e 0%, #b8405c 100%);
+  background: linear-gradient(135deg, var(--fill-a, #e8637e), var(--fill-b, #b8405c));
   box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.6);
   pointer-events: none;
 }
