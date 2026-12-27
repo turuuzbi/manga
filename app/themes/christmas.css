@@ -359,7 +359,6 @@ html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"])
     .yume-profile .yp-btn-primary,
     .yume-profile .yp-empty-icon,
     .yume-schedule .ys-today,
-    .yume-ranked .yume-rank,
     .yume-status.is-catching-up,
     .yume-pill.active
   ) {

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { BookOpen, ChevronLeft, ChevronRight, Moon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Moon } from "lucide-react";
 import { MangaTopNav } from "@/app/_components/MangaTopNav";
 import { ScrollReveal } from "@/app/_components/ScrollReveal";
 import { CelestialFrame } from "@/app/_components/CelestialFrame";
@@ -21,8 +21,10 @@ import {
 import type { ChapterFeedCard } from "@/lib/chapter-feed";
 import { RecentCommentsCarousel } from "@/app/_components/comments/RecentCommentsCarousel";
 import type { RecentCommentCard } from "@/lib/comment-rules";
-import { thumb } from "@/lib/thumb";
 import { SiteFooter } from "@/app/_components/SiteFooter";
+import { ContinueReadingShelf } from "@/app/_components/ContinueReadingShelf";
+import { DeckBand, YearBand } from "@/app/_components/HomeBands";
+import type { ContinueReadingItem } from "@/lib/continue-reading";
 
 /** Cards in "Бүх манга" on the homepage: two rows of five on desktop. */
 const HOME_ALL_LIMIT = 10;
@@ -132,23 +134,36 @@ html[data-theme="dark"] .yume-home {
   width: 100%; height: 100%; object-fit: cover; display: block;
 }
 
-/* Ranked rail. The badge sits in the poster's top-left: the status ribbon owns
-   the top-right and the chapter chip the bottom-left, and the rail clips
-   horizontal overflow, so anything hanging off the card edge is cut. */
-.yume-ranked { position: relative; }
-.yume-ranked .yume-rank {
-  position: absolute; z-index: 4;
-  top: 8px; left: 8px;
-  min-width: 26px; height: 26px; padding: 0 7px;
-  display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 999px;
-  font-family: 'Marcellus', serif;
-  font-size: 13px; font-weight: 700; line-height: 1;
-  color: #fff;
-  background: linear-gradient(135deg, var(--home-rose) 0%, var(--home-rose-deep) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 4px 12px -4px rgba(40, 24, 32, 0.5);
-  pointer-events: none;
+/* Ranked rail: the place is a big outlined numeral standing behind the
+   poster's left edge, so the order reads from across the room. It stays inside
+   the card's own box because the rail clips anything hanging outside it. */
+.yume-rail > .yume-ranked { position: relative; width: 206px; padding-left: 58px; }
+.yume-rail > .yume-ranked.is-wide { width: 246px; padding-left: 98px; }
+@media (min-width: 640px) {
+  .yume-rail > .yume-ranked { width: 236px; padding-left: 68px; }
+  .yume-rail > .yume-ranked.is-wide { width: 286px; padding-left: 118px; }
+}
+.yume-numeral {
+  position: absolute; left: 0; top: 0; z-index: 0;
+  /* Matches the poster's height, so the figure stands on its bottom edge. */
+  height: calc(148px * 4 / 3);
+  display: flex; align-items: flex-end;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800;
+  font-size: 138px; line-height: 0.76; letter-spacing: -0.1em;
+  color: var(--home-paper);
+  -webkit-text-stroke: 3px var(--home-gold);
+  paint-order: stroke fill;
+  user-select: none; pointer-events: none;
+}
+@media (min-width: 640px) {
+  .yume-numeral { height: calc(168px * 4 / 3); font-size: 160px; }
+}
+.yume-ranked:first-child .yume-numeral { color: var(--home-gold); }
+.yume-ranked .yume-card { position: relative; z-index: 1; }
+
+.yume-because {
+  margin-top: 5px; font-size: 11.5px; line-height: 1.4; color: var(--home-plum-soft);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 
 /* Featured hero. Its slides are panels cut from inside the manga, one image
@@ -290,10 +305,10 @@ interface FeaturedSlide {
 
 const HERO_ROTATE_MS = 6500;
 
-interface ContinueReadingItem {
-  id: string;
-  title: string;
-  coverUrl?: string;
+interface ForYouItem {
+  manga: MangaSeries;
+  /** Title of the read series this one is closest to. */
+  because: string | null;
 }
 
 interface PromoBanner {
@@ -305,6 +320,10 @@ interface PromoBanner {
 type HomeLandingProps = {
   featured?: FeaturedSlide[];
   continueReading?: ContinueReadingItem[];
+  /** Unread series picked from this reader's own history; empty hides it. */
+  forYou?: ForYouItem[];
+  /** Four covers for the yearly recap band; null outside its season. */
+  yearCovers?: string[] | null;
   /** "Сүүлд бичигдсэн сэтгэгдлүүд"; empty hides the section. */
   recentComments?: RecentCommentCard[];
   /** "Сүүлийн шинэчлэл": one card per newly published chapter, newest first. */
@@ -329,6 +348,8 @@ type HomeLandingProps = {
 export function HomeLanding({
   featured = [],
   continueReading = [],
+  forYou = [],
+  yearCovers = null,
   recentComments = [],
   latestChapters = [],
   freeRemaining = 0,
@@ -415,8 +436,11 @@ export function HomeLanding({
             <ContinueReadingShelf
               className="motion-ink-up motion-ink-up-delay-1"
               items={continueReading}
+              freeRemaining={freeRemaining}
             />
           ) : null}
+
+          {yearCovers ? <YearBand covers={yearCovers} /> : null}
 
           {recentComments.length > 0 ? (
             <RecentCommentsCarousel items={recentComments} />
@@ -442,6 +466,8 @@ export function HomeLanding({
             </section>
           ) : null}
 
+          {forYou.length > 0 ? <ForYouShelf items={forYou} /> : null}
+
           <PromoSlot banner={promoSlots[1]} slot={2} />
 
           {topViewed.length > 0 ? (
@@ -465,6 +491,8 @@ export function HomeLanding({
           ) : null}
 
           <PromoSlot banner={promoSlots[3]} slot={4} />
+
+          <DeckBand />
 
           <section id="all" className="motion-ink-up motion-ink-up-delay-3 mt-4">
             <SectionHeader
@@ -628,8 +656,11 @@ function TopViewedShelf({
       />
       <div className="yume-rail">
         {series.map((manga, index) => (
-          <div key={manga.id} className="yume-ranked">
-            <span className="yume-rank" aria-hidden="true">
+          <div
+            key={manga.id}
+            className={`yume-ranked${index >= 9 ? " is-wide" : ""}`}
+          >
+            <span className="yume-numeral" aria-hidden="true">
               {index + 1}
             </span>
             <MangaPosterCard manga={manga} />
@@ -640,35 +671,17 @@ function TopViewedShelf({
   );
 }
 
-function ContinueReadingShelf({
-  items,
-  className,
-}: {
-  items: ContinueReadingItem[];
-  className?: string;
-}) {
+/** Unread series that share the rarer genres of what this reader reads. */
+function ForYouShelf({ items }: { items: ForYouItem[] }) {
   return (
-    <section className={`mb-14 ${className ?? ""}`}>
-      <SectionHeader eyebrow="Таны түүх" title="Үргэлжлүүлэн унших" />
+    <section id="for-you" className="motion-ink-up motion-ink-up-delay-2 mb-14">
+      <SectionHeader eyebrow="Танд зориулав" title="Танд таалагдаж магадгүй" />
       <div className="yume-rail">
-        {items.map((item) => (
-          <Link
-            key={item.id}
-            href={`/manga/${item.id}`}
-            prefetch={false}
-            className="yume-card"
-            aria-label={item.title}
-          >
-            <div className="yume-poster">
-              {item.coverUrl ? (
-                <img src={thumb(item.coverUrl, 384)} alt={item.title} loading="lazy" />
-              ) : (
-                <div className="yume-poster-empty">
-                  <BookOpen size={30} />
-                </div>
-              )}
-            </div>
-          </Link>
+        {items.map(({ manga, because }) => (
+          <div key={manga.id}>
+            <MangaPosterCard manga={manga} />
+            {because ? <p className="yume-because">Төстэй: {because}</p> : null}
+          </div>
         ))}
       </div>
     </section>

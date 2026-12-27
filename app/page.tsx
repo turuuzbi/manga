@@ -1,4 +1,3 @@
-import prisma from "@/lib/db";
 import { loadGenreFilters, loadHomeMangas, type HomeManga } from "@/lib/catalog-cache";
 import { HomeLanding } from "@/app/_components/HomeLanding";
 import { getCurrentDbUser } from "@/lib/auth";
@@ -6,6 +5,9 @@ import { loadSeriesFeed } from "@/lib/chapter-feed";
 import { loadRecentComments } from "@/lib/chapter-comments";
 import { featuredSlideImages } from "@/lib/featured";
 import { premiumDaysRemaining } from "@/lib/plans";
+import { loadContinueReading } from "@/lib/continue-reading";
+import { recommendSeries } from "@/lib/recommend";
+import { isRecapSeason } from "@/lib/recap-year";
 
 /** Chapter cards on the homepage rail; "Бүгдийг үзэх" pages through the rest. */
 const HOME_CHAPTER_FEED_SIZE = 10;
@@ -33,47 +35,6 @@ function latestPublishedAt(manga: MangaWithMeta) {
   return latest ? Date.parse(latest) : 0;
 }
 
-// The manga this user has read, most-recently-read first (one entry per manga).
-async function loadContinueReading(userId: string) {
-  const recent = await prisma.readingProgress.groupBy({
-    by: ["mangaId"],
-    where: { userId },
-    _max: { readAt: true },
-    orderBy: { _max: { readAt: "desc" } },
-    take: 12,
-  });
-
-  if (recent.length === 0) {
-    return [];
-  }
-
-  const mangas = await prisma.manga.findMany({
-    where: { id: { in: recent.map((entry) => entry.mangaId) } },
-    select: {
-      id: true,
-      mangaName: true,
-      defaultPoster: true,
-      homeCoverImage: true,
-      coverImage: true,
-    },
-  });
-
-  const byId = new Map(mangas.map((manga) => [manga.id, manga]));
-
-  return recent
-    .map((entry) => byId.get(entry.mangaId))
-    .filter((manga): manga is NonNullable<typeof manga> => Boolean(manga))
-    .map((manga) => ({
-      id: manga.id,
-      title: manga.mangaName,
-      coverUrl:
-        manga.defaultPoster ??
-        manga.homeCoverImage ??
-        manga.coverImage ??
-        undefined,
-    }));
-}
-
 export default async function HomePage() {
   const [currentUser, mangas, genreFilters] = await Promise.all([
     getCurrentDbUser(),
@@ -82,12 +43,20 @@ export default async function HomePage() {
     loadGenreFilters(),
   ]);
 
-  const [continueReading, chapterFeed, recentComments] = await Promise.all([
-    currentUser ? loadContinueReading(currentUser.id) : [],
+  const [history, chapterFeed, recentComments] = await Promise.all([
+    currentUser ? loadContinueReading(currentUser, mangas) : null,
     loadSeriesFeed({ take: HOME_CHAPTER_FEED_SIZE, viewer: currentUser }),
     // Cached for a minute (lib/chapter-comments), not queried per visit.
     loadRecentComments(),
   ]);
+
+  // Picked from the cached catalogue, so it costs no extra query. A couple of
+  // lone cards would look like a mistake, so it needs at least four.
+  const picks = history ? recommendSeries(mangas, history.readCounts, 10) : [];
+  const forYou =
+    picks.length >= 4
+      ? picks.map(({ manga, because }) => ({ manga: toSeries(manga), because }))
+      : [];
 
   const byLatestUpdate = [...mangas].sort(
     (left, right) => latestPublishedAt(right) - latestPublishedAt(left),
@@ -159,12 +128,19 @@ export default async function HomePage() {
     };
   });
 
+  // The recap band shows a cover through each digit of the year.
+  const yearCovers = isRecapSeason()
+    ? topViewed.flatMap((manga) => (manga.coverUrl ? [manga.coverUrl] : [])).slice(0, 4)
+    : null;
+
   return (
     <HomeLanding
       isAdmin={currentUser?.role === "ADMIN"}
       premiumDaysLeft={premiumDaysRemaining(currentUser)}
       featured={featured}
-      continueReading={continueReading}
+      continueReading={history?.items ?? []}
+      forYou={forYou}
+      yearCovers={yearCovers}
       recentComments={recentComments}
       latestChapters={chapterFeed.cards}
       freeRemaining={chapterFeed.freeRemaining}

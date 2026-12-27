@@ -54,7 +54,7 @@ const HORN_Y = Math.sqrt(1 - HORN_X * HORN_X);
  * arc of the cutting circle. The opening faces right at `rotate={0}`; pass a
  * rotation to aim the horns.
  */
-function Crescent({
+export function Crescent({
   cx,
   cy,
   r,
@@ -89,7 +89,7 @@ function Crescent({
   );
 }
 
-function FourStar({
+export function FourStar({
   cx,
   cy,
   r,
