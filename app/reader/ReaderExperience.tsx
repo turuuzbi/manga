@@ -1174,7 +1174,7 @@ export function ReaderExperience({
       {resumeAt && !autoScrolling ? (
         <div
           role="status"
-          className="fixed inset-x-0 top-[68px] z-40 mx-auto flex w-fit max-w-[calc(100vw-24px)] items-center gap-1 rounded-full bg-[#e3bd72] py-1 pl-5 pr-1 text-[#21160a] shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
+          className="fixed inset-x-0 top-[68px] z-30 mx-auto flex w-fit max-w-[calc(100vw-24px)] items-center gap-1 rounded-full bg-[#e3bd72] py-1 pl-5 pr-1 text-[#21160a] shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
         >
           <button
             type="button"
