@@ -32,7 +32,7 @@ const READBAR_STYLES = `
   display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
   padding: 10px 14px; border-radius: 14px; text-decoration: none;
   font-family: var(--font-body), sans-serif; font-size: 13px; font-weight: 700; color: #fff;
-  background: linear-gradient(135deg, #e8637e 0%, #b8405c 100%);
+  background: linear-gradient(135deg, var(--fill-a, #e8637e), var(--fill-b, #b8405c));
 }
 @media (max-width: 1023.98px) {
   /* Above the phone tab bar, and the round buttons above both. */

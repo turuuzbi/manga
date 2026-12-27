@@ -22,6 +22,8 @@ import type { ChapterFeedCard } from "@/lib/chapter-feed";
 import { RecentCommentsCarousel } from "@/app/_components/comments/RecentCommentsCarousel";
 import type { RecentCommentCard } from "@/lib/comment-rules";
 import { SiteFooter } from "@/app/_components/SiteFooter";
+import { NewYearStrip } from "@/app/_components/NewYearStrip";
+import { RecentSeriesRow } from "@/app/_components/RecentSeriesRow";
 import { ContinueReadingShelf } from "@/app/_components/ContinueReadingShelf";
 import { DeckBand, YearBand } from "@/app/_components/HomeBands";
 import type { ContinueReadingItem } from "@/lib/continue-reading";
@@ -323,6 +325,8 @@ type HomeLandingProps = {
   forYou?: ForYouItem[];
   /** Four covers for the yearly recap band; null outside its season. */
   yearCovers?: string[] | null;
+  /** The server's clock, for the new-year countdown's first paint. */
+  serverNow?: number;
   /** "Сүүлд бичигдсэн сэтгэгдлүүд"; empty hides the section. */
   recentComments?: RecentCommentCard[];
   /** "Сүүлийн шинэчлэл": one card per newly published chapter, newest first. */
@@ -349,6 +353,7 @@ export function HomeLanding({
   continueReading = [],
   forYou = [],
   yearCovers = null,
+  serverNow,
   recentComments = [],
   latestChapters = [],
   freeRemaining = 0,
@@ -422,6 +427,7 @@ export function HomeLanding({
           data-reveal-root
         >
           <ScrollReveal />
+          {serverNow ? <NewYearStrip serverNow={serverNow} /> : null}
           {/* The curated hero leads the page: an edge-to-edge 1:1 panel on
               phones, 16:9 on desktop. No section heading and no badge — each
               slide shows only its title. */}
@@ -438,6 +444,8 @@ export function HomeLanding({
               freeRemaining={freeRemaining}
             />
           ) : null}
+
+          <RecentSeriesRow hideIds={continueReading.map((item) => item.id)} />
 
           {yearCovers ? <YearBand covers={yearCovers} /> : null}
 

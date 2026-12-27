@@ -33,7 +33,7 @@ export const LOST_STYLES = `
 .yume-lost-btn:hover { border-color: var(--home-rose); transform: translateY(-1px); }
 .yume-lost-btn.is-primary {
   color: #fff; border-color: transparent;
-  background: linear-gradient(135deg, #e8637e 0%, #b8405c 100%);
+  background: linear-gradient(135deg, var(--fill-a, #e8637e), var(--fill-b, #b8405c));
   box-shadow: 0 10px 22px -10px #b8405c;
 }
 `;

@@ -315,7 +315,7 @@ html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) 
 }
 
 /* ─── Type ───────────────────────────────────────────────────────────────────
-   Cormorant Garamond via next/font (see app/layout.tsx), with the Cyrillic
+   Cormorant Garamond (see app/fonts.css), with the Cyrillic
    subsets that carry Mongolian Ө/ө/Ү/ү — verified present in the font's cmap.
    Body copy stays in the site's own sans. */
 html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) :is(h1, h2, h3, h4) {

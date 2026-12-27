@@ -11,7 +11,7 @@ export const READING_STATS_STYLES = `
   padding: 16px 16px 14px;
   box-shadow: 0 10px 28px rgba(60, 30, 50, 0.08);
 }
-.yrs-card.hot { background: linear-gradient(135deg, #e8637e, #b8405c); border-color: transparent; color: #fff; }
+.yrs-card.hot { background: linear-gradient(135deg, var(--fill-a, #e8637e), var(--fill-b, #b8405c)); border-color: transparent; color: #fff; }
 .yrs-icon {
   display: inline-flex; align-items: center; justify-content: center;
   width: 32px; height: 32px; border-radius: 999px;

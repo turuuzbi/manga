@@ -84,7 +84,7 @@ const SHELF_STYLES = `
   position: absolute; top: 5px; left: 5px;
   font-family: var(--font-label), serif; font-size: 8.5px; letter-spacing: 0.08em;
   padding: 2px 6px; border-radius: 999px; color: #fff;
-  background: linear-gradient(135deg, #e8637e 0%, #b8405c 100%);
+  background: linear-gradient(135deg, var(--fill-a, #e8637e), var(--fill-b, #b8405c));
 }
 .yume-shelf .ysh-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .yume-shelf .ysh-status {

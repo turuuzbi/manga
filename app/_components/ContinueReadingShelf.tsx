@@ -49,7 +49,7 @@ const CONTINUE_STYLES = `
   display: inline-flex; align-items: center; gap: 7px;
   padding: 8px 14px 8px 11px; border-radius: 999px;
   font-size: 13px; font-weight: 700; color: #fff;
-  background: linear-gradient(135deg, #cf4a68 0%, #a83350 100%);
+  background: linear-gradient(135deg, var(--fill-a, #cf4a68), var(--fill-b, #a83350));
 }
 .ycn-go.is-locked {
   color: var(--home-plum); background: var(--home-paper-2);

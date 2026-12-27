@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { setPosterChoiceAction } from "@/app/manga/[mangaId]/actions";
 import { formatCompactCount } from "@/lib/format";
+import { StoryPicture } from "@/app/manga/[mangaId]/StoryPicture";
+import type { StorySeries } from "@/app/manga/[mangaId]/draw-story";
 import { SaveSeriesButton } from "@/app/manga/[mangaId]/SeriesEngagement";
 
 type GenreTag = {
@@ -45,6 +47,7 @@ type DetailHeroProps = {
   firstChapterId: string | null;
   canChoosePoster: boolean;
   isSaved: boolean;
+  story: StorySeries;
 };
 
 export function DetailHero({
@@ -59,6 +62,7 @@ export function DetailHero({
   firstChapterId,
   canChoosePoster,
   isSaved,
+  story,
 }: DetailHeroProps) {
   const [selectedPoster, setSelectedPoster] = useState<string | null>(
     initialPoster,
@@ -124,9 +128,15 @@ export function DetailHero({
         <h1 className="yd-title">{mangaName}</h1>
         <div className="yd-tags">
           {genreTags.map((tag) => (
-            <span key={tag.id} className="yd-tag">
+            <Link
+              key={tag.id}
+              href={`/manga?genre=${encodeURIComponent(tag.name)}`}
+              prefetch={false}
+              className="yd-tag"
+              style={{ textDecoration: "none" }}
+            >
               {tag.name}
-            </span>
+            </Link>
           ))}
         </div>
         {readerCount !== null && readerCount > 0 ? (
@@ -159,6 +169,8 @@ export function DetailHero({
               Постер сонгох
             </button>
           ) : null}
+
+          <StoryPicture series={story} />
         </div>
         </div>
       </div>

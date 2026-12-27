@@ -1,22 +1,32 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Settings2, Sun, X } from "lucide-react";
+import { Keyboard, Maximize, Minimize, Moon, Settings2, Sun, X } from "lucide-react";
 
 export type ReaderMode = "scroll" | "paged";
 
 export type ReaderWidth = "narrow" | "normal" | "full";
 export type ReaderBackground = "black" | "gray" | "sepia";
+export type ReaderGap = "none" | "small" | "wide";
+/** Minutes of reading before a break is offered; "0" is off. */
+export type ReaderRest = "0" | "30" | "60" | "90";
 
 export type ReaderPrefs = {
   /** 40–100: below 100 a dark veil sits over the pages. */
   brightness: number;
+  /** 0–100: an amber wash over the pages that takes the blue out at night. */
+  warmth: number;
+  gap: ReaderGap;
+  rest: ReaderRest;
   width: ReaderWidth;
   background: ReaderBackground;
 };
 
 const DEFAULT_PREFS: ReaderPrefs = {
   brightness: 100,
+  warmth: 0,
+  gap: "none",
+  rest: "0",
   width: "normal",
   background: "black",
 };
@@ -29,6 +39,11 @@ export const READER_WIDTHS: Record<ReaderWidth, string> = {
   normal: "56rem",
   full: "100%",
 };
+
+/** Space between pages in the scroll view, in pixels. */
+export const READER_GAPS: Record<ReaderGap, number> = { none: 0, small: 12, wide: 40 };
+
+const RESTS: ReaderRest[] = ["0", "30", "60", "90"];
 
 export const READER_BACKGROUNDS: Record<ReaderBackground, string> = {
   black: "#050505",
@@ -47,10 +62,16 @@ function parsePrefs(raw: string | null): ReaderPrefs {
   try {
     const value = JSON.parse(raw) as Partial<ReaderPrefs>;
     const brightness = Number(value.brightness);
+    const warmth = Number(value.warmth);
     return {
       brightness: Number.isFinite(brightness)
         ? Math.min(100, Math.max(40, Math.round(brightness)))
         : DEFAULT_PREFS.brightness,
+      warmth: Number.isFinite(warmth)
+        ? Math.min(100, Math.max(0, Math.round(warmth)))
+        : DEFAULT_PREFS.warmth,
+      gap: value.gap && value.gap in READER_GAPS ? value.gap : DEFAULT_PREFS.gap,
+      rest: value.rest && RESTS.includes(value.rest) ? value.rest : DEFAULT_PREFS.rest,
       width:
         value.width && value.width in READER_WIDTHS
           ? value.width
@@ -116,6 +137,45 @@ export function ReaderDimmer({ brightness }: { brightness: number }) {
   );
 }
 
+/** Amber wash over the pages, multiplied so black lines stay black. */
+export function ReaderWarmth({ warmth }: { warmth: number }) {
+  if (warmth <= 0) return null;
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-30 mix-blend-multiply"
+      style={{ backgroundColor: "#ffb35c", opacity: (warmth / 100) * 0.72 }}
+    />
+  );
+}
+
+function subscribeFullscreen(onChange: () => void) {
+  document.addEventListener("fullscreenchange", onChange);
+  return () => document.removeEventListener("fullscreenchange", onChange);
+}
+
+/** iPhones have no full screen for pages, so the button stays away there. */
+export function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    void document.exitFullscreen().catch(() => undefined);
+  } else if (document.fullscreenEnabled) {
+    void document.documentElement.requestFullscreen().catch(() => undefined);
+  }
+}
+
+const GAP_OPTIONS: { value: ReaderGap; label: string }[] = [
+  { value: "none", label: "Зайгүй" },
+  { value: "small", label: "Бага" },
+  { value: "wide", label: "Их" },
+];
+
+const REST_OPTIONS: { value: ReaderRest; label: string }[] = [
+  { value: "0", label: "Үгүй" },
+  { value: "30", label: "30 мин" },
+  { value: "60", label: "60 мин" },
+  { value: "90", label: "90 мин" },
+];
+
 const MODE_OPTIONS: { value: ReaderMode; label: string }[] = [
   { value: "scroll", label: "Доош гүйлгэх" },
   { value: "paged", label: "Дарж эргүүлэх" },
@@ -152,7 +212,9 @@ function OptionRow<T extends string>({
         {label}
       </p>
       <div
-        className={`grid gap-1.5 ${options.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}
+        className={`grid gap-1.5 ${
+          { 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" }[options.length] ?? "grid-cols-3"
+        }`}
         role="radiogroup"
         aria-label={label}
       >
@@ -192,12 +254,24 @@ export function ReaderSettingsButton({
   prefs,
   mode,
   onModeChange,
+  onShowShortcuts,
 }: {
   prefs: ReaderPrefs;
   mode: ReaderMode;
   onModeChange: (mode: ReaderMode) => void;
+  onShowShortcuts: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const isFullscreen = useSyncExternalStore(
+    subscribeFullscreen,
+    () => Boolean(document.fullscreenElement),
+    () => false,
+  );
+  const canFullscreen = useSyncExternalStore(
+    subscribeFullscreen,
+    () => document.fullscreenEnabled === true,
+    () => false,
+  );
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -238,7 +312,7 @@ export function ReaderSettingsButton({
         <div
           role="dialog"
           aria-label="Уншигчийн тохиргоо"
-          className="absolute right-0 top-12 z-50 w-[min(300px,calc(100vw-16px))] rounded-2xl border border-[#8b6b2d]/50 bg-[#0c0c0e]/95 p-4 shadow-[0_24px_60px_rgba(0,0,0,0.6)] backdrop-blur"
+          className="absolute right-0 top-12 z-50 max-h-[calc(100dvh-76px)] w-[min(320px,calc(100vw-16px))] overflow-y-auto overscroll-contain rounded-2xl border border-[#8b6b2d]/50 bg-[#0c0c0e]/[0.97] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.6)] backdrop-blur"
         >
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm font-semibold text-white">Тохиргоо</p>
@@ -281,11 +355,48 @@ export function ReaderSettingsButton({
               </div>
             </div>
 
+            <div>
+              <p className="mb-2 flex items-center justify-between text-[13px] font-semibold text-[#d9bf8b]">
+                Шөнийн дулаан өнгө
+                <span className="text-zinc-300">{prefs.warmth > 0 ? `${prefs.warmth}%` : "Унтраалттай"}</span>
+              </p>
+              <div className="flex items-center gap-2 text-zinc-400">
+                <Sun size={15} aria-hidden="true" />
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={10}
+                  value={prefs.warmth}
+                  onChange={(event) => update({ warmth: Number(event.target.value) })}
+                  aria-label="Шөнийн дулаан өнгө"
+                  className="w-full accent-[#e39a4a]"
+                />
+                <Moon size={15} aria-hidden="true" />
+              </div>
+            </div>
+
             <OptionRow
               label="Хуудасны өргөн"
               value={prefs.width}
               options={WIDTH_OPTIONS}
               onChange={(width) => update({ width })}
+            />
+
+            {mode === "scroll" ? (
+              <OptionRow
+                label="Хуудас хоорондын зай"
+                value={prefs.gap}
+                options={GAP_OPTIONS}
+                onChange={(gap) => update({ gap })}
+              />
+            ) : null}
+
+            <OptionRow
+              label="Амрахыг сануулах"
+              value={prefs.rest}
+              options={REST_OPTIONS}
+              onChange={(rest) => update({ rest })}
             />
 
             <OptionRow
@@ -295,6 +406,31 @@ export function ReaderSettingsButton({
               onChange={(background) => update({ background })}
               swatches={READER_BACKGROUNDS}
             />
+
+            <div className="flex flex-wrap gap-2">
+              {canFullscreen ? (
+                <button
+                  type="button"
+                  onClick={toggleFullscreen}
+                  className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/10 px-3 py-2.5 text-[13px] font-semibold text-zinc-200 transition hover:bg-white/5"
+                >
+                  {isFullscreen ? <Minimize size={15} /> : <Maximize size={15} />}
+                  {isFullscreen ? "Дэлгэц багасгах" : "Бүтэн дэлгэц"}
+                </button>
+              ) : null}
+              {/* Only where there is a real keyboard. */}
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  onShowShortcuts();
+                }}
+                className="hidden flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/10 px-3 py-2.5 text-[13px] font-semibold text-zinc-200 transition hover:bg-white/5 pointer-fine:flex"
+              >
+                <Keyboard size={15} />
+                Товчлол
+              </button>
+            </div>
 
             <button
               type="button"

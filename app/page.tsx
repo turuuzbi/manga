@@ -141,6 +141,7 @@ export default async function HomePage() {
       continueReading={history?.items ?? []}
       forYou={forYou}
       yearCovers={yearCovers}
+      serverNow={Date.now()}
       recentComments={recentComments}
       latestChapters={chapterFeed.cards}
       freeRemaining={chapterFeed.freeRemaining}

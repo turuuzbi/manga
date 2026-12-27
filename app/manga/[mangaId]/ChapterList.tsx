@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -9,6 +9,8 @@ import {
   BookOpen,
   ChevronRight,
   Clock3,
+  Grid3x3,
+  List,
   Lock,
   Wrench,
 } from "lucide-react";
@@ -39,6 +41,10 @@ export type ChapterListItem = {
 };
 
 type SortOrder = "asc" | "desc";
+type Filter = "all" | "unread" | "open";
+type Shape = "rows" | "numbers";
+
+const shapeStorageKey = "yume-chapter-shape";
 
 /** Rows shown before "Цааш үзэх"; each press shows this many more. */
 const PAGE_SIZE = 30;
@@ -122,7 +128,39 @@ export function ChapterList({
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [jumpValue, setJumpValue] = useState("");
   const [jumpError, setJumpError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [shape, setShape] = useState<Shape>("rows");
   const router = useRouter();
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(shapeStorageKey) === "numbers") setShape("numbers");
+    } catch {
+      // Starts as rows.
+    }
+  }, []);
+
+  function changeShape(next: Shape) {
+    setShape(next);
+    try {
+      window.localStorage.setItem(shapeStorageKey, next);
+    } catch {
+      // Not remembered for next time.
+    }
+  }
+
+  // Each filter shows only where it would leave something out.
+  const readCount = items.filter((item) => item.isRead).length;
+  const lockedCount = items.filter((item) => item.isPaywalled).length;
+  const filters: Array<{ value: Filter; label: string }> = [
+    { value: "all", label: "Бүгд" },
+    ...(readCount > 0 && readCount < items.length
+      ? [{ value: "unread" as const, label: `Уншаагүй (${items.length - readCount})` }]
+      : []),
+    ...(lockedCount > 0 && lockedCount < items.length
+      ? [{ value: "open" as const, label: `Үнэгүй (${items.length - lockedCount})` }]
+      : []),
+  ];
 
   const lastRead = items.find((item) => item.isLastRead) ?? null;
 
@@ -135,13 +173,18 @@ export function ChapterList({
   // A gap contains no real chapters by definition, so keying it on `from` seats
   // it correctly whichever way the list is sorted.
   const rows: ChapterRow[] = [
-    ...items.map((chapter) => ({
+    ...items
+      .filter((item) =>
+        filter === "unread" ? !item.isRead : filter === "open" ? !item.isPaywalled : true,
+      )
+      .map((chapter) => ({
       kind: "chapter" as const,
       key: chapter.id,
       sortKey: chapter.chapterNumber,
       chapter,
     })),
-    ...gaps.map((gap) => ({
+    // Missing chapters are news about the whole run, not about a filtered part.
+    ...(filter === "all" ? gaps : []).map((gap) => ({
       kind: "gap" as const,
       key: `gap-${gap.from}`,
       sortKey: gap.from,
@@ -289,8 +332,100 @@ export function ChapterList({
         </div>
       ) : null}
 
+      {items.length > 1 ? (
+        <div className="yd-chapter-filters">
+          {filters.length > 1
+            ? filters.map((entry) => (
+                <button
+                  key={entry.value}
+                  type="button"
+                  className="yd-filter"
+                  aria-pressed={filter === entry.value}
+                  onClick={() => {
+                    setFilter(entry.value);
+                    setVisible(PAGE_SIZE);
+                  }}
+                >
+                  {entry.label}
+                </button>
+              ))
+            : null}
+          <div className="yd-shapes" role="group" aria-label="Жагсаалтын хэлбэр">
+            <button
+              type="button"
+              aria-pressed={shape === "rows"}
+              aria-label="Зурагтай жагсаалт"
+              title="Зурагтай жагсаалт"
+              onClick={() => changeShape("rows")}
+            >
+              <List size={18} />
+            </button>
+            <button
+              type="button"
+              aria-pressed={shape === "numbers"}
+              aria-label="Зөвхөн дугаар"
+              title="Зөвхөн дугаар"
+              onClick={() => changeShape("numbers")}
+            >
+              <Grid3x3 size={18} />
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       {items.length === 0 ? (
         <div className="yd-empty">Одоогоор бүлэг алга</div>
+      ) : shape === "numbers" ? (
+        <>
+          <div className="yd-nums">
+            {rows.map((row) =>
+              row.kind === "gap" ? (
+                <span
+                  key={row.key}
+                  className="yd-num is-gap"
+                  title={`${formatGapLabel(row.gap)}: засварт байна`}
+                  style={row.gap.to > row.gap.from ? { gridColumn: "span 2" } : undefined}
+                >
+                  {row.gap.from === row.gap.to ? row.gap.from : `${row.gap.from}–${row.gap.to}`}
+                </span>
+              ) : (
+                <Link
+                  key={row.key}
+                  href={`/reader/${row.chapter.id}`}
+                  prefetch={false}
+                  onClick={(event) => handleChapterClick(event, row.chapter)}
+                  className={`yd-num${row.chapter.isRead ? " is-read" : ""}${row.chapter.isLastRead ? " is-last" : ""}`}
+                  aria-label={`${formatChapterLabel(row.chapter.chapterNumber, row.chapter.title)}${row.chapter.isRead ? ", уншсан" : ""}${row.chapter.isPaywalled ? ", багцтай" : ""}`}
+                  title={row.chapter.title ?? undefined}
+                >
+                  {row.chapter.isNew ? <span className="yd-num-new" /> : null}
+                  {row.chapter.chapterNumber}
+                  {row.chapter.isPaywalled ? <Lock size={11} /> : null}
+                </Link>
+              ),
+            )}
+          </div>
+          <div className="yd-legend">
+            {readCount > 0 ? (
+              <span>
+                <i style={{ background: "color-mix(in srgb, var(--home-rose) 28%, var(--home-paper))" }} />
+                Уншсан
+              </span>
+            ) : null}
+            {lastRead ? (
+              <span>
+                <i style={{ border: "2px solid var(--home-rose-deep)" }} />
+                Сүүлд уншсан
+              </span>
+            ) : null}
+            {lockedCount > 0 ? (
+              <span>
+                <Lock size={13} style={{ color: "var(--home-gold)" }} />
+                Багцтай
+              </span>
+            ) : null}
+          </div>
+        </>
       ) : (
         <div className="yd-chapter-grid">
           {shownRows.map((row, index) => {
@@ -409,7 +544,7 @@ export function ChapterList({
         </div>
       )}
 
-      {hiddenCount > 0 ? (
+      {hiddenCount > 0 && shape === "rows" ? (
         <div className="mt-6 flex justify-center">
           <button
             type="button"

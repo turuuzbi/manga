@@ -1,5 +1,4 @@
 import { type Metadata, type Viewport } from "next";
-import { Cormorant_Garamond, Onest, Philosopher } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { mongolianLocalization } from "@/lib/clerk-auth-ui";
 import {
@@ -8,44 +7,13 @@ import {
   THEMES,
   THEME_STORAGE_KEY,
 } from "@/lib/theme";
+import { ACCENTS, ACCENT_STORAGE_KEY, DEFAULT_ACCENT } from "@/lib/accent";
 import { USER_BG_STORAGE_KEY } from "@/lib/news-client";
 import { NewsNotifier } from "@/app/_components/NewsNotifier";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import "./fonts.css";
 import "./globals.css";
-
-/**
- * The site's three faces, self-hosted at build time. Every one carries the full
- * Mongolian alphabet: `cyrillic` holds the shared letters and `cyrillic-ext`
- * holds Ө/ө/Ү/ү. (The faces used before had only one of the two, or neither,
- * so a word like "үргэлжлүүлэн" was drawn in two different fonts.)
- *
- *   --font-display  titles
- *   --font-body     reading text, buttons, menus
- *   --font-label    small captions beside titles
- */
-const display = Cormorant_Garamond({
-  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
-  weight: ["500", "600", "700"],
-  style: ["normal", "italic"],
-  display: "swap",
-  // Eight files; the browser fetches only the ones a heading draws from.
-  preload: false,
-  variable: "--font-display",
-});
-
-const body = Onest({
-  subsets: ["latin", "cyrillic", "cyrillic-ext"],
-  display: "swap",
-  variable: "--font-body",
-});
-
-const label = Philosopher({
-  subsets: ["latin", "cyrillic", "cyrillic-ext"],
-  weight: ["400", "700"],
-  display: "swap",
-  preload: false,
-  variable: "--font-label",
-});
+import "./accents.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -87,7 +55,7 @@ export default function RootLayout({
       afterSignOutUrl="/"
       localization={mongolianLocalization as never}
     >
-      <html lang="mn" className={`${display.variable} ${body.variable} ${label.variable}`} suppressHydrationWarning>
+      <html lang="mn" suppressHydrationWarning>
         <body className="antialiased">
           {/* Runs before paint so the saved theme is on <html> for the first
               frame — otherwise the page flashes light before hydration. The
@@ -115,6 +83,10 @@ export default function RootLayout({
                       : saved;
                   document.documentElement.dataset.theme = theme;
                   if (christmas) document.documentElement.dataset.season = "christmas";
+                  var accent = window.localStorage.getItem(${JSON.stringify(ACCENT_STORAGE_KEY)});
+                  if (accent && accent !== ${JSON.stringify(DEFAULT_ACCENT)} && ${JSON.stringify(ACCENTS)}.indexOf(accent) !== -1) {
+                    document.documentElement.dataset.accent = accent;
+                  }
                   var bg = window.localStorage.getItem(${JSON.stringify(USER_BG_STORAGE_KEY)});
                   if (bg && /^https:\\/\\//.test(bg)) {
                     document.documentElement.style.setProperty(
