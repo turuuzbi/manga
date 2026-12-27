@@ -42,6 +42,7 @@ export default async function Demo() {
         manga: toSeries(manga),
         because,
       }))}
+      serverNow={Date.now()}
       yearCovers={ranked.slice(0, 4).flatMap((manga) => toSeries(manga).coverUrl ?? [])}
       topViewed={ranked.slice(0, 10).map(toSeries)}
       allManga={catalog.map(toSeries)}
