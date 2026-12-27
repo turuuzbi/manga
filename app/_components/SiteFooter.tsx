@@ -3,6 +3,7 @@ import { Instagram } from "lucide-react";
 import { SCHEDULE_HREF } from "@/lib/schedule";
 import { FloatingActions } from "@/app/_components/FloatingActions";
 import { AccentPicker } from "@/app/_components/AccentPicker";
+import { MadeBy } from "@/app/_components/MadeBy";
 import { InstallAppButton } from "@/app/_components/InstallAppButton";
 import { PhoneTabBar } from "@/app/_components/PhoneTabBar";
 
@@ -112,6 +113,7 @@ export function SiteFooter({ shareTitle }: { shareTitle?: string } = {}) {
           <p className="yume-footer-copy" suppressHydrationWarning>
             © {new Date().getFullYear()} yumemanga.mn
           </p>
+          <MadeBy />
         </div>
 
         <nav aria-label="Сайтын холбоос">
