@@ -127,6 +127,9 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  /* The title font draws old-style numbers by default, so "Топ 10" looked
+     like "Топ ıo". */
+  font-variant-numeric: lining-nums;
   min-width: 320px;
   overflow-x: hidden;
   transition:
