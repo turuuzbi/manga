@@ -321,7 +321,14 @@ html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) 
 html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) :is(h1, h2, h3, h4) {
   font-family:
     var(--font-display), "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
-  color: var(--christmas-text);
+}
+
+/* Only a default: headings on the dark screens (reader, paywall, comments)
+   set their own light color, and this must not paint over it. */
+@layer base {
+  html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) :is(h1, h2, h3, h4) {
+    color: var(--christmas-text);
+  }
 }
 
 /* ─── Cards and panels ───────────────────────────────────────────────────────

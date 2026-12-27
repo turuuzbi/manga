@@ -376,7 +376,7 @@ export function SectionHeader({
       </p>
       <div className="mt-2 flex items-center gap-4 sm:gap-5">
         <h2 className="yume-title">{title}</h2>
-        <span className="yume-flourish">
+        <span className={viewAllHref ? "yume-flourish hidden sm:block" : "yume-flourish"}>
           <Sparkles
             size={14}
             style={{
@@ -389,8 +389,13 @@ export function SectionHeader({
           />
         </span>
         {viewAllHref ? (
-          <Link href={viewAllHref} className="yume-viewall">
-            Бүгдийг үзэх
+          <Link
+            href={viewAllHref}
+            className="yume-viewall ml-auto shrink-0"
+            aria-label={`${title}: бүгдийг үзэх`}
+          >
+            <span className="sm:hidden">Бүгд</span>
+            <span className="hidden sm:inline">Бүгдийг үзэх</span>
             <ChevronRight size={13} />
           </Link>
         ) : null}

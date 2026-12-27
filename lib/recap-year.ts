@@ -1,6 +1,8 @@
 /** The yearly recap ("Миний 2026"): which year, where, and when it is offered. */
 export const RECAP_YEAR = 2026;
 export const RECAP_PATH = "/2026";
+/** Reading has been recorded since July 2026, so the chart starts there. */
+export const RECAP_FIRST_MONTH = 7;
 
 const UB_OFFSET = "+08:00";
 /** The year itself, on Ulaanbaatar time. */

@@ -7,10 +7,16 @@ export const READING_CALENDAR_STYLES = `
 .yrh-note { font-size: 13px; color: var(--home-plum-soft); }
 /* Newest weeks sit on the right; on a phone the older ones scroll off left. */
 .yrh-scroll { display: flex; flex-direction: row-reverse; margin-top: 12px; padding-bottom: 6px; overflow-x: auto; scrollbar-width: thin; }
-.yrh-grid { display: grid; grid-template-columns: repeat(var(--weeks), minmax(20px, 1fr)); gap: 4px; flex: 1 0 auto; min-width: 100%; }
+.yrh-grid { display: grid; grid-template-columns: repeat(var(--weeks), minmax(16px, 1fr)); gap: 4px; flex: 1 0 auto; min-width: 100%; }
 .yrh-week { display: grid; grid-template-rows: 18px repeat(7, auto); gap: 4px; }
-.yrh-month { height: 18px; font-size: 12px; line-height: 1; white-space: nowrap; overflow: visible; color: var(--home-plum-soft); }
-.yrh-day { aspect-ratio: 1; border-radius: 5px; background: color-mix(in srgb, var(--home-plum-soft) 15%, transparent); }
+.yrh-month { width: 0; height: 18px; font-size: 12px; line-height: 1; white-space: nowrap; overflow: visible; color: var(--home-plum-soft); }
+.yrh-day { min-width: 0; aspect-ratio: 1; border-radius: 5px; background: color-mix(in srgb, var(--home-plum-soft) 15%, transparent); }
+@media (max-width: 640px) {
+  .yrh-grid { grid-template-columns: repeat(var(--weeks), minmax(9px, 1fr)); gap: 3px; }
+  .yrh-week { grid-template-rows: 16px repeat(7, auto); gap: 3px; }
+  .yrh-month { font-size: 11px; }
+  .yrh-day { border-radius: 3px; }
+}
 .yrh-day.is-empty { visibility: hidden; }
 .yrh-day[data-level="1"] { background: color-mix(in srgb, #c9404f 34%, var(--home-paper)); }
 .yrh-day[data-level="2"] { background: color-mix(in srgb, #c9404f 62%, var(--home-paper)); }
