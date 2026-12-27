@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Crown, Star } from "lucide-react";
-import { unstable_cache } from "next/cache";
+import { sharedCache } from "@/lib/shared-cache";
 import prisma from "@/lib/db";
 import { thumb } from "@/lib/thumb";
 import { MangaTopNav } from "@/app/_components/MangaTopNav";
@@ -147,7 +147,7 @@ async function computeRanking(period: Period): Promise<RankedSeries[]> {
 
 // Same for every visitor, so each list is cached for ten minutes instead of
 // re-counting reads on each visit.
-const loadRanking = unstable_cache(computeRanking, ["ranking-v1"], {
+const loadRanking = sharedCache(computeRanking, ["ranking-v1"], {
   revalidate: 600,
 });
 

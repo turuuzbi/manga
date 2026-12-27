@@ -1,4 +1,4 @@
-import { unstable_cache } from "next/cache";
+import { sharedCache } from "@/lib/shared-cache";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/db";
 import { getUserDisplayName, getUserInitial } from "@/lib/community";
@@ -244,7 +244,7 @@ async function loadRecentCommentsUncached(): Promise<RecentCommentCard[]> {
  * not query comments on every visit. Deleting a comment expires it at once.
  * Empty when the section should be hidden.
  */
-export const loadRecentComments = unstable_cache(
+export const loadRecentComments = sharedCache(
   loadRecentCommentsUncached,
   [RECENT_COMMENTS_TAG],
   { revalidate: 60, tags: [RECENT_COMMENTS_TAG] },

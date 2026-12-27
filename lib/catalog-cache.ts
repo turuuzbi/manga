@@ -1,4 +1,4 @@
-import { unstable_cache } from "next/cache";
+import { sharedCache } from "@/lib/shared-cache";
 import prisma from "@/lib/db";
 
 /**
@@ -40,7 +40,7 @@ async function loadHomeMangasUncached() {
 }
 
 /** Every series with its newest chapter, genres and chapter count. */
-export const loadHomeMangas = unstable_cache(
+export const loadHomeMangas = sharedCache(
   loadHomeMangasUncached,
   ["home-mangas-v1"],
   { revalidate: CATALOG_WINDOW_SECONDS, tags: [CATALOG_TAG] },
@@ -49,7 +49,7 @@ export const loadHomeMangas = unstable_cache(
 export type HomeManga = Awaited<ReturnType<typeof loadHomeMangas>>[number];
 
 /** Genres that something is filed under, with their series counts. */
-export const loadGenreFilters = unstable_cache(
+export const loadGenreFilters = sharedCache(
   async () => {
     const genres = await prisma.genre.findMany({
       // Only tags something is actually filed under. Admin writes prune empty

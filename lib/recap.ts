@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import { unstable_cache } from "next/cache";
+import { sharedCache } from "@/lib/shared-cache";
 import prisma from "@/lib/db";
 import { loadHomeMangas, type HomeManga } from "@/lib/catalog-cache";
 import { RECAP_END, RECAP_START } from "@/lib/recap-year";
@@ -40,7 +40,7 @@ const YEAR = { gte: RECAP_START, lt: RECAP_END };
  * How many readers opened how many chapters this year. The same for everyone
  * and slow to change, so it is worked out at most every six hours.
  */
-const loadReaderSpread = unstable_cache(
+const loadReaderSpread = sharedCache(
   async () => {
     const rows = await prisma.$queryRaw<Array<{ chapters: number; readers: number }>>(
       Prisma.sql`

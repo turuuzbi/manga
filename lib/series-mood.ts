@@ -1,4 +1,4 @@
-import { unstable_cache } from "next/cache";
+import { sharedCache } from "@/lib/shared-cache";
 import { Prisma } from "@prisma/client";
 import prisma from "@/lib/db";
 import {
@@ -20,7 +20,7 @@ export type SeriesMood = {
  * cached for ten minutes: at most one small query per series in that time.
  */
 export const loadSeriesMood = (mangaId: string) =>
-  unstable_cache(
+  sharedCache(
     async (): Promise<SeriesMood> => {
       const rows = await prisma.$queryRaw<
         Array<{ chapterId: string; chapterNumber: number; kind: string; count: number }>

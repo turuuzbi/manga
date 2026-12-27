@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { unstable_cache } from "next/cache";
+import { sharedCache } from "@/lib/shared-cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -703,7 +703,7 @@ const USER_SELECT = {
 // minutes and dropped at once when an admin edits a series, so most visits
 // never wake the database for it. Dates come back from the cache as strings.
 const loadSeriesCore = (mangaId: string) =>
-  unstable_cache(
+  sharedCache(
     async () => {
       const row = await prisma.manga.findUnique({
         where: { id: mangaId },

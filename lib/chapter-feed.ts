@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import { unstable_cache } from "next/cache";
+import { sharedCache } from "@/lib/shared-cache";
 import { CATALOG_TAG } from "@/lib/catalog-cache";
 import prisma from "@/lib/db";
 import { isPremium, resolvePaywalledChapters } from "@/lib/plans";
@@ -120,7 +120,7 @@ async function loadFeedBaseUncached(skip: number, take: number) {
   };
 }
 
-const loadFeedBase = unstable_cache(loadFeedBaseUncached, ["chapter-feed-base-v1"], {
+const loadFeedBase = sharedCache(loadFeedBaseUncached, ["chapter-feed-base-v1"], {
   revalidate: 60,
   tags: [CATALOG_TAG],
 });
@@ -252,7 +252,7 @@ async function loadSeriesFeedBaseUncached(take: number) {
   };
 }
 
-const loadSeriesFeedBase = unstable_cache(
+const loadSeriesFeedBase = sharedCache(
   loadSeriesFeedBaseUncached,
   ["series-feed-base-v1"],
   { revalidate: 60, tags: [CATALOG_TAG] },
