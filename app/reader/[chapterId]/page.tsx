@@ -11,6 +11,10 @@ import { loadChapterReactions } from "@/lib/chapter-reactions";
 import { getUserDisplayName } from "@/lib/community";
 import { Paywall } from "@/app/reader/Paywall";
 import { loadCommentPreview } from "@/lib/chapter-comments";
+import type { MangaStatus } from "@prisma/client";
+import type { SeriesEnd } from "@/app/reader/ChapterEndNav";
+import { loadHomeMangas } from "@/lib/catalog-cache";
+import { recommendSeries } from "@/lib/recommend";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +23,41 @@ type ReaderChapterPageProps = {
     chapterId: string;
   }>;
 };
+
+/** For the newest chapter: is the series saved, and what to read after it. */
+async function loadSeriesEnd(
+  userId: string,
+  mangaId: string,
+  status: MangaStatus,
+): Promise<SeriesEnd> {
+  const [bookmark, opened, catalog] = await Promise.all([
+    prisma.bookmark.findUnique({
+      where: { userId_mangaId: { userId, mangaId } },
+      select: { id: true },
+    }),
+    prisma.readingProgress.groupBy({
+      by: ["mangaId"],
+      where: { userId },
+      _count: { _all: true },
+    }),
+    loadHomeMangas(),
+  ]);
+
+  // This series counts for a lot: it is the one they have just finished.
+  const readCounts = new Map(opened.map((row) => [row.mangaId, row._count._all]));
+  readCounts.set(mangaId, 400);
+
+  return {
+    isComplete: status === "COMPLETED" || status === "ONESHOT",
+    isSaved: Boolean(bookmark),
+    suggestions: recommendSeries(catalog, readCounts, 3).map(({ manga }) => ({
+      id: manga.id,
+      title: manga.mangaName,
+      coverUrl:
+        manga.defaultPoster ?? manga.homeCoverImage ?? manga.coverImage ?? null,
+    })),
+  };
+}
 
 export default async function ReaderChapterPage({
   params,
@@ -43,6 +82,10 @@ export default async function ReaderChapterPage({
           id: true,
           mangaName: true,
           paywalledChapters: true,
+          status: true,
+          defaultPoster: true,
+          homeCoverImage: true,
+          coverImage: true,
         },
       },
       // The account that wrote the end-of-chapter note, shown beside it.
@@ -103,6 +146,8 @@ export default async function ReaderChapterPage({
       select: {
         id: true,
         chapterNumber: true,
+        title: true,
+        coverImage: true,
       },
     }),
     // The end screen's comment count and newest two.
@@ -120,35 +165,36 @@ export default async function ReaderChapterPage({
       ? chapters[currentChapterIndex + 1]
       : null;
 
-  // Confirm before a neighbouring chapter spends a free unlock, so a stray tap
-  // on "next" can't burn the daily allowance. `chapters` is ordered ascending,
-  // so the paywalled window is its tail.
-  const neighbourIds = [previousChapter?.id, nextChapter?.id].filter(
-    (id): id is string => Boolean(id),
-  );
-  const neighbourReads =
-    neighbourIds.length > 0
-      ? await prisma.readingProgress.findMany({
-          where: { userId: dbUser.id, chapterId: { in: neighbourIds } },
-          select: { chapterId: true },
-        })
-      : [];
+  // What the chapter list needs for every chapter: read, locked, or one that
+  // would spend a free unlock (those ask first, so a stray tap on "next" can't
+  // burn the daily allowance). `chapters` is ordered ascending, so the
+  // paywalled window is its tail.
+  const reads = await prisma.readingProgress.findMany({
+    where: { userId: dbUser.id, mangaId: chapter.mangaId },
+    select: { chapterId: true },
+  });
+  const readIds = new Set(reads.map((row) => row.chapterId));
   const paywallWindow = resolvePaywalledChapters(
     chapter.manga.paywalledChapters,
   );
+  const paywalledIds = new Set(
+    paywallWindow > 0
+      ? chapters.slice(-paywallWindow).map((entry) => entry.id)
+      : [],
+  );
   const freeSpendChapterIds = await getFreeSpendChapterIds({
     user: dbUser,
-    chapterIds: neighbourIds,
-    readChapterIds: new Set(neighbourReads.map((row) => row.chapterId)),
-    paywalledChapterIds: new Set(
-      paywallWindow > 0
-        ? chapters.slice(-paywallWindow).map((entry) => entry.id)
-        : [],
-    ),
+    chapterIds: chapters.map((entry) => entry.id),
+    readChapterIds: readIds,
+    paywalledChapterIds: paywalledIds,
   });
+  const isLocked = (id: string) =>
+    !access.isPremium && paywalledIds.has(id) && !readIds.has(id);
 
   return (
     <ReaderExperience
+      // A fresh reader per chapter: page, prompts and scrolling all start over.
+      key={chapter.id}
       manga={{
         id: chapter.manga.id,
         name: chapter.manga.mangaName,
@@ -185,9 +231,29 @@ export default async function ReaderChapterPage({
           ? {
               id: nextChapter.id,
               number: nextChapter.chapterNumber,
+              title: nextChapter.title,
+              coverUrl:
+                nextChapter.coverImage ??
+                chapter.manga.defaultPoster ??
+                chapter.manga.homeCoverImage ??
+                chapter.manga.coverImage,
+              isLocked: isLocked(nextChapter.id),
               spendsFreeRead: freeSpendChapterIds.has(nextChapter.id),
             }
           : null
+      }
+      chapters={chapters.map((entry) => ({
+        id: entry.id,
+        number: entry.chapterNumber,
+        title: entry.title,
+        isRead: readIds.has(entry.id) || entry.id === chapter.id,
+        isLocked: isLocked(entry.id),
+        spendsFreeRead: freeSpendChapterIds.has(entry.id),
+      }))}
+      seriesEnd={
+        nextChapter
+          ? null
+          : await loadSeriesEnd(dbUser.id, chapter.mangaId, chapter.manga.status)
       }
     />
   );

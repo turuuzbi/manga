@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  Columns2,
   Crown,
   Home,
-  Library,
+  List,
+  Play,
   RotateCw,
-  Rows3,
+  X,
 } from "lucide-react";
 import { markChapterRead } from "@/app/reader/actions";
 import { YumeComment } from "@/app/reader/YumeComment";
@@ -26,15 +26,27 @@ import {
   isModifiedClick,
 } from "@/app/_components/FreeReadConfirm";
 import { FREE_CHAPTERS_PER_DAY } from "@/lib/plans";
+import { AutoScroll } from "@/app/reader/AutoScroll";
+import { ChapterDrawer, type ReaderChapterEntry } from "@/app/reader/ChapterDrawer";
+import {
+  ChapterEndNav,
+  type NextChapterCard,
+  type SeriesEnd,
+} from "@/app/reader/ChapterEndNav";
+import {
+  clearPosition,
+  loadPosition,
+  savePosition,
+  type ReadingPosition,
+} from "@/app/reader/reading-position";
 import {
   READER_BACKGROUNDS,
   READER_WIDTHS,
   ReaderDimmer,
   ReaderSettingsButton,
   useReaderPrefs,
+  type ReaderMode,
 } from "@/app/reader/ReaderSettings";
-
-type ReaderMode = "scroll" | "paged";
 
 type ReaderExperienceProps = {
   manga: {
@@ -61,7 +73,11 @@ type ReaderExperienceProps = {
   freeRemaining?: number | null;
   pages: Array<ReaderPage>;
   previousChapter: ReaderNeighbourChapter | null;
-  nextChapter: ReaderNeighbourChapter | null;
+  nextChapter: NextChapterCard | null;
+  /** Every chapter, in reading order, for the chapter list. */
+  chapters: ReaderChapterEntry[];
+  /** Set only when there is no next chapter. */
+  seriesEnd: SeriesEnd | null;
 };
 
 type ReaderNeighbourChapter = {
@@ -134,66 +150,95 @@ function formatChapterLabel(number: number, title: string | null) {
   return title ? `Бүлэг ${number} • ${title}` : `Бүлэг ${number}`;
 }
 
-function ReaderChapterSwitch({
+const barButton =
+  "flex h-14 w-14 shrink-0 items-center justify-center text-zinc-100 transition hover:bg-white/[0.08] focus-visible:bg-white/[0.12] focus-visible:outline-none";
+
+/** Bottom bar: previous, the chapter list, hands-free scrolling, next. */
+function ReaderBottomBar({
   previousChapter,
   currentChapterNumber,
+  pageLabel,
   nextChapter,
   onChapterLinkClick,
+  onOpenList,
+  onAutoScroll,
 }: {
-  previousChapter: ReaderExperienceProps["previousChapter"];
+  previousChapter: ReaderNeighbourChapter | null;
   currentChapterNumber: number;
-  nextChapter: ReaderExperienceProps["nextChapter"];
+  pageLabel: string;
+  nextChapter: ReaderNeighbourChapter | null;
   onChapterLinkClick: (
     event: React.MouseEvent<HTMLAnchorElement>,
     chapter: ReaderNeighbourChapter,
   ) => void;
+  onOpenList: () => void;
+  /** Null in the tap view, where there is nothing to scroll. */
+  onAutoScroll: (() => void) | null;
 }) {
   return (
-    <div className="pointer-events-auto mx-auto w-full max-w-md">
-      <div className="grid grid-cols-[64px_1fr_64px] items-stretch overflow-hidden rounded-[24px] border border-[#8b6b2d]/50 bg-[#090909]/92 shadow-[0_18px_50px_rgba(0,0,0,0.45)] backdrop-blur">
-        {previousChapter ? (
-          <Link
-            href={`/reader/${previousChapter.id}`}
-            // Never prefetched, here or at the chapter end: opening a chapter
-            // can spend a daily free unlock, so only a real tap may run it.
-            prefetch={false}
-            onClick={(event) => onChapterLinkClick(event, previousChapter)}
-            className="flex items-center justify-center border-r border-[#8b6b2d]/40 text-zinc-100 transition hover:bg-white/5"
-            aria-label={`Go to chapter ${previousChapter.number}`}
-          >
-            <ChevronLeft size={18} />
-          </Link>
-        ) : (
-          <span className="flex items-center justify-center border-r border-[#8b6b2d]/20 text-zinc-700">
-            <ChevronLeft size={18} />
-          </span>
-        )}
+    <div className="pointer-events-auto mx-auto flex w-full max-w-md items-stretch overflow-hidden rounded-[20px] border border-[#8b6b2d]/60 bg-[#0c0c0e]/92 shadow-[0_18px_50px_rgba(0,0,0,0.45)] backdrop-blur">
+      {previousChapter ? (
+        <Link
+          href={`/reader/${previousChapter.id}`}
+          // Never prefetched, here or at the chapter end: opening a chapter
+          // can spend a daily free unlock, so only a real tap may run it.
+          prefetch={false}
+          onClick={(event) => onChapterLinkClick(event, previousChapter)}
+          className={barButton}
+          aria-label={`Өмнөх: Бүлэг ${previousChapter.number}`}
+        >
+          <ChevronLeft size={21} />
+        </Link>
+      ) : (
+        <span className={`${barButton} pointer-events-none opacity-25`} aria-hidden="true">
+          <ChevronLeft size={21} />
+        </span>
+      )}
 
-        <div className="flex flex-col items-center justify-center gap-1 px-3 py-2 text-center">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#b69a64]">
-            Бүлэг
+      <button
+        type="button"
+        onClick={onOpenList}
+        className="flex min-w-0 flex-1 items-center justify-center gap-3 border-x border-white/10 px-2 text-left transition hover:bg-white/[0.08] focus-visible:bg-white/[0.12] focus-visible:outline-none"
+        aria-label={`Бүлэг ${currentChapterNumber}, хуудас ${pageLabel}. Бүлгийн жагсаалт нээх`}
+      >
+        <List size={19} className="shrink-0 text-[#e3bd72]" />
+        <span className="min-w-0">
+          <span className="block truncate text-[15px] font-bold leading-tight text-white">
+            Бүлэг {currentChapterNumber}
           </span>
-          <span className="text-lg font-semibold text-white">
-            {currentChapterNumber}
+          <span className="block text-[12.5px] leading-tight tabular-nums text-zinc-400">
+            Хуудас {pageLabel}
           </span>
-        </div>
+        </span>
+      </button>
 
-        {nextChapter ? (
-          <Link
-            href={`/reader/${nextChapter.id}`}
-            prefetch={false}
-            onClick={(event) => onChapterLinkClick(event, nextChapter)}
-            className="flex items-center justify-center border-l border-[#8b6b2d]/40 text-zinc-100 transition hover:bg-white/5"
-            aria-label={`Go to chapter ${nextChapter.number}`}
-          >
-            <ChevronRight size={18} />
-          </Link>
-        ) : (
-          <span className="flex items-center justify-center border-l border-[#8b6b2d]/20 text-zinc-700">
-            <ChevronRight size={18} />
-          </span>
-        )}
-      </div>
+      {onAutoScroll ? (
+        <button
+          type="button"
+          onClick={onAutoScroll}
+          className={`${barButton} border-r border-white/10`}
+          aria-label="Автоматаар гүйлгэх"
+          title="Автоматаар гүйлгэх"
+        >
+          <Play size={18} fill="currentColor" />
+        </button>
+      ) : null}
+
+      {nextChapter ? (
+        <Link
+          href={`/reader/${nextChapter.id}`}
+          prefetch={false}
+          onClick={(event) => onChapterLinkClick(event, nextChapter)}
+          className={barButton}
+          aria-label={`Дараагийнх: Бүлэг ${nextChapter.number}`}
+        >
+          <ChevronRight size={21} />
+        </Link>
+      ) : (
+        <span className={`${barButton} pointer-events-none opacity-25`} aria-hidden="true">
+          <ChevronRight size={21} />
+        </span>
+      )}
     </div>
   );
 }
@@ -409,6 +454,8 @@ export function ReaderExperience({
   pages,
   previousChapter,
   nextChapter,
+  chapters,
+  seriesEnd,
 }: ReaderExperienceProps) {
   const readerMode = useSyncExternalStore<ReaderMode>(
     subscribeReaderMode,
@@ -434,6 +481,10 @@ export function ReaderExperience({
   const warningPending =
     Boolean(chapter.contentWarning) && acceptedWarningFor !== chapter.id;
   const pageRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const chapterEndRef = useRef<HTMLDivElement>(null);
+  const [autoScrolling, setAutoScrolling] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  const [resumeAt, setResumeAt] = useState<ReadingPosition | null>(null);
   const chromeHideTimeoutRef = useRef<number | null>(null);
   const router = useRouter();
 
@@ -470,8 +521,44 @@ export function ReaderExperience({
     return window.matchMedia("(pointer: coarse)").matches;
   }
 
+  const stopAutoScroll = useCallback(() => {
+    setAutoScrolling(false);
+    setShowChrome(true);
+  }, []);
+
   function toggleChrome() {
+    // While the chapter moves by itself, a tap anywhere stops it.
+    if (autoScrolling) {
+      stopAutoScroll();
+      return;
+    }
+
     setShowChrome((value) => !value);
+  }
+
+  const closeList = useCallback(() => setListOpen(false), []);
+
+  function changeMode(mode: ReaderMode) {
+    setAutoScrolling(false);
+    setResumeAt(null);
+    saveReaderMode(mode);
+  }
+
+  function resumeReading() {
+    if (!resumeAt) {
+      return;
+    }
+
+    if (readerMode === "paged") {
+      setCurrentPage(resumeAt.page);
+    } else {
+      const page = pageRefs.current[resumeAt.page];
+      if (page) {
+        const box = page.getBoundingClientRect();
+        window.scrollTo({ top: window.scrollY + box.top + box.height * resumeAt.offset });
+      }
+    }
+    setResumeAt(null);
   }
 
   // Mark this chapter as read once the reader actually mounts in the browser.
@@ -483,7 +570,91 @@ export function ReaderExperience({
     }
   }, [chapter.id, warningPending]);
 
+  // Offer to carry on from where this chapter was left, unless the browser has
+  // already put the reader back there (a reload keeps the scroll position).
   useEffect(() => {
+    if (warningPending) {
+      return;
+    }
+
+    const saved = loadPosition(chapter.id, pages.length);
+    if (!saved) {
+      return;
+    }
+
+    let hide = 0;
+    const show = window.setTimeout(() => {
+      if (window.scrollY < window.innerHeight) {
+        setResumeAt(saved);
+        hide = window.setTimeout(() => setResumeAt(null), 12000);
+      }
+    }, 500);
+
+    return () => {
+      window.clearTimeout(show);
+      window.clearTimeout(hide);
+    };
+  }, [chapter.id, pages.length, warningPending]);
+
+  // Remember the spot. In the scroll view that is the page under the top edge
+  // of the screen and how far down it; at most once every 0.8 s.
+  useEffect(() => {
+    if (readerMode !== "scroll" || warningPending) {
+      return;
+    }
+
+    let timer = 0;
+    const remember = () => {
+      timer = 0;
+      const end = chapterEndRef.current?.getBoundingClientRect().top;
+      if (end !== undefined && end <= window.innerHeight) {
+        clearPosition(chapter.id);
+        return;
+      }
+
+      for (let index = pageRefs.current.length - 1; index >= 0; index -= 1) {
+        const box = pageRefs.current[index]?.getBoundingClientRect();
+        if (box && box.height > 0 && box.top <= 1) {
+          savePosition(chapter.id, {
+            page: index,
+            offset: Math.min(1, Math.max(0, -box.top / box.height)),
+          });
+          return;
+        }
+      }
+    };
+    const onScroll = () => {
+      if (!timer) {
+        timer = window.setTimeout(remember, 800);
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timer);
+    };
+  }, [chapter.id, readerMode, warningPending]);
+
+  useEffect(() => {
+    if (readerMode !== "paged" || warningPending || currentPage === 0) {
+      return;
+    }
+
+    if (currentPage >= pages.length - 1) {
+      clearPosition(chapter.id);
+    } else {
+      savePosition(chapter.id, { page: currentPage, offset: 0 });
+    }
+  }, [chapter.id, currentPage, pages.length, readerMode, warningPending]);
+
+  useEffect(() => {
+    // The chapter list and hands-free scrolling have their own controls up.
+    if (listOpen || autoScrolling) {
+      clearChromeHideTimeout();
+      return;
+    }
+
     if (!showChrome || !isTouchDevice()) {
       clearChromeHideTimeout();
       return;
@@ -495,7 +666,7 @@ export function ReaderExperience({
     }, mobileChromeHideDelayMs);
 
     return () => clearChromeHideTimeout();
-  }, [showChrome, readerMode, currentPage, chapter.id]);
+  }, [showChrome, readerMode, currentPage, chapter.id, listOpen, autoScrolling]);
 
   useEffect(() => () => clearChromeHideTimeout(), []);
 
@@ -583,51 +754,39 @@ export function ReaderExperience({
         author={chapter.yumeCommentAuthor ?? null}
       />
       <ChapterReactions chapterId={chapter.id} initial={reactions} />
+      <ChapterEndNav
+        mangaId={manga.id}
+        chapterNumber={chapter.number}
+        next={nextChapter}
+        seriesEnd={seriesEnd}
+        onOpenNext={(event) => {
+          if (nextChapter) {
+            handleChapterLinkClick(event, nextChapter);
+          }
+        }}
+      />
       <ChapterCommentsCard
         chapterId={chapter.id}
         heading={`${manga.name} – ${chapter.number}-р бүлэг`}
         initial={comments}
       />
-      <p className="text-2xl font-semibold text-white sm:text-3xl">
-        Та {chapter.number}-р бүлгийг дуусгалаа.
-      </p>
-      <p className="mt-3 text-sm leading-6 text-zinc-400">
-        Бүлгийн сонголт
-      </p>
-      <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
         {previousChapter ? (
           <Link
             href={`/reader/${previousChapter.id}`}
             prefetch={false}
             onClick={(event) => handleChapterLinkClick(event, previousChapter)}
-            className="inline-flex min-w-[160px] items-center justify-center rounded-xl border border-white/10 bg-[#28282d] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#34343a]"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-zinc-200 transition hover:bg-white/10"
           >
-            Өмнөх бүлэг
+            <ChevronLeft size={16} />
+            Бүлэг {previousChapter.number}
           </Link>
-        ) : (
-          <div></div>
-        )}
-
-        {nextChapter ? (
-          <Link
-            href={`/reader/${nextChapter.id}`}
-            prefetch={false}
-            onClick={(event) => handleChapterLinkClick(event, nextChapter)}
-            className="inline-flex min-w-[160px] items-center justify-center rounded-xl border border-[#8b6b2d]/40 bg-[#3d3322] px-5 py-3 text-sm font-semibold text-[#f4e3b2] transition hover:bg-[#4a3d29]"
-          >
-            Дараагийн бүлэг
-          </Link>
-        ) : (
-          <div></div>
-        )}
-      </div>
-
-      <div className="mt-5">
+        ) : null}
         <Link
           href={`/manga/${manga.id}`}
-          className="text-xs font-semibold uppercase tracking-[0.22em] text-[#b69a64] transition hover:text-[#e1c98b]"
+          className="inline-flex items-center justify-center rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-zinc-200 transition hover:bg-white/10"
         >
-          Цувралын хуудас руу буцах
+          Цувралын хуудас
         </Link>
       </div>
     </>
@@ -663,88 +822,55 @@ export function ReaderExperience({
           showChrome ? "translate-y-0" : "-translate-y-full"
         }`}
       >
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-3 py-3 sm:px-5 md:flex-row md:items-center md:justify-between">
-          <div className="min-w-0 w-full md:w-auto">
-            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-zinc-500">
-              <Link
-                href="/"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-100 transition hover:bg-white/10"
-                aria-label="Go home"
-              >
-                <Home size={16} />
-              </Link>
-              <Link
-                href={`/manga/${manga.id}`}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-100 transition hover:bg-white/10"
-                aria-label="Цувралын хуудас руу буцах"
-              >
-                <Library size={16} />
-              </Link>
-            </div>
-            <p className="mt-2 truncate text-base font-semibold text-white sm:text-lg">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-2 sm:gap-3 sm:px-4">
+          <Link
+            href={`/manga/${manga.id}`}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-100 transition hover:bg-white/10"
+            aria-label="Цувралын хуудас руу буцах"
+          >
+            <ChevronLeft size={22} />
+          </Link>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-bold leading-tight text-white">
               {manga.name}
             </p>
-            <p className="truncate text-xs text-zinc-400 sm:text-sm">
-              {chapterLabel}
+            <p className="mt-0.5 flex items-center gap-1.5 truncate text-[12.5px] leading-tight text-zinc-400">
+              {isPremium ? (
+                <Crown size={12} className="shrink-0 text-[#e3bd72]" aria-label="Багц идэвхтэй" />
+              ) : null}
+              <span className="truncate">{chapterLabel}</span>
             </p>
-            {isPremium ? (
-              <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-[#c9a24c]/40 bg-[#c9a24c]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#e4cd93]">
-                <Crown size={11} />
-                Premium
-              </span>
-            ) : typeof freeRemaining === "number" ? (
-              <Link
-                href="/subscribe"
-                className="mt-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-300 transition hover:border-[#d27d9c]/50 hover:text-white"
-              >
-                Өнөөдөр {freeRemaining}/{FREE_CHAPTERS_PER_DAY} үнэгүй
-              </Link>
-            ) : null}
           </div>
-
-          <div className="flex w-full items-center gap-2 md:w-auto md:shrink-0">
-          <ReaderSettingsButton prefs={prefs} />
-          <div className="flex flex-1 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 p-1 md:flex-none md:justify-start">
-            <button
-              type="button"
-              onClick={() => saveReaderMode("scroll")}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-[0.22em] transition md:flex-none ${
-                readerMode === "scroll"
-                  ? "bg-white text-black"
-                  : "text-zinc-300 hover:bg-white/10"
-              }`}
+          {!isPremium && typeof freeRemaining === "number" ? (
+            <Link
+              href="/subscribe"
+              className="shrink-0 rounded-full bg-white/[0.08] px-3 py-2 text-[12.5px] font-semibold leading-none text-zinc-200 transition hover:bg-white/15"
+              aria-label={`Өнөөдөр ${freeRemaining} үнэгүй бүлэг үлдсэн`}
             >
-              <Rows3 size={15} />
-              <span className="hidden sm:inline">Scroll</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => saveReaderMode("paged")}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-[0.22em] transition md:flex-none ${
-                readerMode === "paged"
-                  ? "bg-white text-black"
-                  : "text-zinc-300 hover:bg-white/10"
-              }`}
-            >
-              <Columns2 size={15} />
-              <span className="hidden sm:inline">Tap</span>
-            </button>
-          </div>
-          </div>
+              {freeRemaining}/{FREE_CHAPTERS_PER_DAY} үнэгүй
+            </Link>
+          ) : null}
+          <Link
+            href="/"
+            className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-100 transition hover:bg-white/10 sm:flex"
+            aria-label="Нүүр"
+          >
+            <Home size={18} />
+          </Link>
+          <ReaderSettingsButton
+            prefs={prefs}
+            mode={readerMode}
+            onModeChange={changeMode}
+          />
         </div>
       </header>
 
       {readerMode === "scroll" ? (
         <main
-          className="relative z-10 mx-auto flex min-h-screen w-full flex-col px-0 pb-40 pt-20 transition-[max-width] sm:pt-24"
+          className="relative z-10 mx-auto flex min-h-screen w-full flex-col px-0 pb-28 pt-14 transition-[max-width]"
           style={{ maxWidth: scrollWidth }}
           onClick={toggleChrome}
         >
-          <div className="mx-3 mb-4 flex items-center justify-between rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-zinc-400 sm:mx-0">
-            <span>Доош гүйлгэх</span>
-            <span>{pageLabel}</span>
-          </div>
-
           <div>
             {pages.map((page, index) => (
               <div
@@ -758,7 +884,7 @@ export function ReaderExperience({
               >
                 <ReaderPageImage
                   page={page}
-                  alt={`${chapterLabel} page ${page.pageNumber}`}
+                  alt={`${chapterLabel}, ${page.pageNumber}-р хуудас`}
                   className="block h-auto w-full select-none object-contain"
                   fallbackClassName="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-6 text-center"
                   loading={index < 2 ? "eager" : "lazy"}
@@ -767,7 +893,12 @@ export function ReaderExperience({
             ))}
           </div>
 
-          <div className="mx-auto mt-0 w-full bg-[#1a1a1d] px-6 py-10 text-center shadow-[0_-10px_30px_rgba(0,0,0,0.25)]">
+          <div
+            ref={chapterEndRef}
+            className="mx-auto mt-0 w-full bg-[#1a1a1d] px-5 py-10 text-center sm:px-6"
+            // Taps on the buttons here are not taps on the page.
+            onClick={(event) => event.stopPropagation()}
+          >
             {chapterEnd}
           </div>
         </main>
@@ -799,7 +930,7 @@ export function ReaderExperience({
               type="button"
               onClick={goPreviousPage}
               className="absolute inset-y-0 left-0 z-20 flex w-[24%] items-center justify-start pl-3 text-zinc-400 transition hover:bg-white/5 hover:text-white sm:pl-5"
-              aria-label="Previous page"
+              aria-label="Өмнөх хуудас"
             >
               <ChevronLeft size={30} />
             </button>
@@ -808,14 +939,14 @@ export function ReaderExperience({
               type="button"
               onClick={toggleChrome}
               className="absolute inset-y-0 left-[24%] z-20 w-[52%]"
-              aria-label="Toggle reader controls"
+              aria-label="Удирдлагыг харуулах, нуух"
             />
 
             <button
               type="button"
               onClick={goNextPage}
               className="absolute inset-y-0 right-0 z-20 flex w-[24%] items-center justify-end pr-3 text-zinc-400 transition hover:bg-white/5 hover:text-white sm:pr-5"
-              aria-label="Next page"
+              aria-label="Дараагийн хуудас"
             >
               <ChevronRight size={30} />
             </button>
@@ -825,42 +956,88 @@ export function ReaderExperience({
                 // A fresh retry count for every page turned to.
                 key={pages[currentPage].id}
                 page={pages[currentPage]}
-                alt={`${chapterLabel} page ${pages[currentPage].pageNumber}`}
+                alt={`${chapterLabel}, ${pages[currentPage].pageNumber}-р хуудас`}
                 className="relative z-10 h-full w-full select-none object-contain"
                 // Above the tap zones (z-20) so the button can be pressed.
                 fallbackClassName="relative z-30 flex flex-col items-center gap-4 px-6 text-center"
               />
             ) : null}
 
-            <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center">
-              <div className="rounded-full border border-white/10 bg-black/70 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-zinc-200 backdrop-blur">
-                Хуудас {pageLabel}
-              </div>
-            </div>
+            {showChrome ? null : (
+              // The bottom bar carries the page number; this stands in for it
+              // while the bar is out of the way.
+              <span className="pointer-events-none absolute bottom-3 z-20 rounded-full bg-black/70 px-3 py-1.5 text-[12.5px] font-semibold tabular-nums text-zinc-200">
+                {pageLabel}
+              </span>
+            )}
           </div>
           )}
         </main>
       )}
 
       <div
-        className={`fixed inset-x-0 bottom-4 z-40 px-3 transition-transform duration-300 sm:px-5 ${
-          showChrome ? "translate-y-0" : "translate-y-[140%]"
+        className={`pointer-events-none fixed inset-x-0 bottom-[calc(14px+env(safe-area-inset-bottom,0px))] z-40 px-3 transition-transform duration-300 ${
+          showChrome && !autoScrolling ? "translate-y-0" : "translate-y-[160%]"
         }`}
       >
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:items-center">
-          <ReaderChapterSwitch
-            previousChapter={previousChapter}
-            currentChapterNumber={chapter.number}
-            nextChapter={nextChapter}
-            onChapterLinkClick={handleChapterLinkClick}
-          />
-          <div className="text-center text-[10px] font-semibold uppercase tracking-[0.24em] text-zinc-500">
-            {readerMode === "scroll"
-              ? "Scroll хийн уншина"
-              : "Баруун, зүүн даран хуудас эргүүлнэ"}
-          </div>
-        </div>
+        <ReaderBottomBar
+          previousChapter={previousChapter}
+          currentChapterNumber={chapter.number}
+          pageLabel={pageLabel}
+          nextChapter={nextChapter}
+          onChapterLinkClick={handleChapterLinkClick}
+          onOpenList={() => setListOpen(true)}
+          onAutoScroll={
+            readerMode === "scroll"
+              ? () => {
+                  setResumeAt(null);
+                  setShowChrome(false);
+                  setAutoScrolling(true);
+                }
+              : null
+          }
+        />
       </div>
+
+      {autoScrolling ? (
+        <AutoScroll endRef={chapterEndRef} onStop={stopAutoScroll} />
+      ) : null}
+
+      {resumeAt && !autoScrolling ? (
+        <div
+          role="status"
+          className="fixed inset-x-0 top-[68px] z-40 mx-auto flex w-fit max-w-[calc(100vw-24px)] items-center gap-1 rounded-full bg-[#e3bd72] py-1 pl-5 pr-1 text-[#21160a] shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
+        >
+          <button
+            type="button"
+            onClick={resumeReading}
+            className="py-2.5 text-left text-[14px] font-bold leading-tight"
+          >
+            {resumeAt.page + 1}-р хуудаснаас үргэлжлүүлэх
+          </button>
+          <button
+            type="button"
+            onClick={() => setResumeAt(null)}
+            aria-label="Хаах"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition hover:bg-black/10"
+          >
+            <X size={17} />
+          </button>
+        </div>
+      ) : null}
+
+      {listOpen ? (
+        <ChapterDrawer
+          chapters={chapters}
+          currentId={chapter.id}
+          seriesName={manga.name}
+          onClose={closeList}
+          onOpenChapter={(event, target) => {
+            setListOpen(false);
+            handleChapterLinkClick(event, target);
+          }}
+        />
+      ) : null}
 
       <FreeReadConfirm
         chapterNumber={confirming?.number ?? null}

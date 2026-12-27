@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Settings2, Sun, X } from "lucide-react";
 
+export type ReaderMode = "scroll" | "paged";
+
 export type ReaderWidth = "narrow" | "normal" | "full";
 export type ReaderBackground = "black" | "gray" | "sepia";
 
@@ -114,6 +116,11 @@ export function ReaderDimmer({ brightness }: { brightness: number }) {
   );
 }
 
+const MODE_OPTIONS: { value: ReaderMode; label: string }[] = [
+  { value: "scroll", label: "Доош гүйлгэх" },
+  { value: "paged", label: "Дарж эргүүлэх" },
+];
+
 const WIDTH_OPTIONS: { value: ReaderWidth; label: string }[] = [
   { value: "narrow", label: "Нарийн" },
   { value: "normal", label: "Дунд" },
@@ -141,10 +148,14 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div>
-      <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#b69a64]">
+      <p className="mb-2 text-[13px] font-semibold text-[#d9bf8b]">
         {label}
       </p>
-      <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={label}>
+      <div
+        className={`grid gap-1.5 ${options.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}
+        role="radiogroup"
+        aria-label={label}
+      >
         {options.map((option) => {
           const active = option.value === value;
           return (
@@ -177,7 +188,15 @@ function OptionRow<T extends string>({
 }
 
 /** Gear button in the reader header, with a small panel of display choices. */
-export function ReaderSettingsButton({ prefs }: { prefs: ReaderPrefs }) {
+export function ReaderSettingsButton({
+  prefs,
+  mode,
+  onModeChange,
+}: {
+  prefs: ReaderPrefs;
+  mode: ReaderMode;
+  onModeChange: (mode: ReaderMode) => void;
+}) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -208,18 +227,18 @@ export function ReaderSettingsButton({ prefs }: { prefs: ReaderPrefs }) {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label="Уншигчийн тохиргоо"
-        className={`flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-zinc-100 transition hover:bg-white/10 ${
-          open ? "bg-white/15" : "bg-white/5"
+        className={`flex h-10 w-10 items-center justify-center rounded-full text-zinc-100 transition hover:bg-white/10 ${
+          open ? "bg-white/15" : ""
         }`}
       >
-        <Settings2 size={16} />
+        <Settings2 size={19} />
       </button>
 
       {open ? (
         <div
           role="dialog"
           aria-label="Уншигчийн тохиргоо"
-          className="absolute left-0 top-11 z-50 md:left-auto md:right-0 w-[min(300px,calc(100vw-24px))] rounded-2xl border border-[#8b6b2d]/50 bg-[#0c0c0e]/95 p-4 shadow-[0_24px_60px_rgba(0,0,0,0.6)] backdrop-blur"
+          className="absolute right-0 top-12 z-50 w-[min(300px,calc(100vw-16px))] rounded-2xl border border-[#8b6b2d]/50 bg-[#0c0c0e]/95 p-4 shadow-[0_24px_60px_rgba(0,0,0,0.6)] backdrop-blur"
         >
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm font-semibold text-white">Тохиргоо</p>
@@ -234,8 +253,15 @@ export function ReaderSettingsButton({ prefs }: { prefs: ReaderPrefs }) {
           </div>
 
           <div className="flex flex-col gap-4">
+            <OptionRow
+              label="Унших хэлбэр"
+              value={mode}
+              options={MODE_OPTIONS}
+              onChange={onModeChange}
+            />
+
             <div>
-              <p className="mb-2 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.24em] text-[#b69a64]">
+              <p className="mb-2 flex items-center justify-between text-[13px] font-semibold text-[#d9bf8b]">
                 Гэрэлтүүлэг
                 <span className="text-zinc-300">{prefs.brightness}%</span>
               </p>
@@ -273,7 +299,7 @@ export function ReaderSettingsButton({ prefs }: { prefs: ReaderPrefs }) {
             <button
               type="button"
               onClick={() => savePrefs(DEFAULT_PREFS)}
-              className="self-start text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-400 hover:text-white"
+              className="self-start text-[13px] font-semibold text-zinc-400 hover:text-white"
             >
               Анхны тохиргоо
             </button>
