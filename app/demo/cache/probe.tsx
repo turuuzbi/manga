@@ -7,7 +7,7 @@ import prisma from "@/lib/db";
  * between 100 ms ticks (a paused function shows as a long gap), then opens a
  * database connection.
  */
-export async function probeWork() {
+export async function probeWork(_delay: number) {
   const start = Date.now();
   let last = start;
   let gap = 0;
@@ -23,9 +23,16 @@ export async function probeWork() {
   return `${start}_${end}_${gap}_${end - beforeDb}`;
 }
 
-export async function Probe({ load }: { load: () => Promise<string> }) {
+export async function Probe({
+  load,
+  searchParams,
+}: {
+  load: (delay: number) => Promise<string>;
+  searchParams: Promise<{ d?: string }>;
+}) {
   if (process.env.VERCEL_ENV === "production") notFound();
   await headers();
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  return <p>refreshed:{await load()}:end</p>;
+  const delay = (await searchParams).d === "late" ? 1500 : 50;
+  await new Promise((resolve) => setTimeout(resolve, delay));
+  return <p>refreshed:{await load(delay)}:end</p>;
 }
