@@ -21,7 +21,7 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-/** The site's own faces, by the names next/font gave them. */
+/** The site's own faces, by the names in app/fonts.css. */
 function faces() {
   const root = getComputedStyle(document.documentElement);
   const pick = (name: string, fallback: string) =>
