@@ -22,6 +22,7 @@ export const config = {
     "/subscribe/:path*",
     "/profile/:path*",
     "/library/:path*", // the reader's own shelves
+    "/2026", // the reader's own yearly recap
     "/admin/:path*",
     "/users/:path*",
     "/sign-in/:path*",

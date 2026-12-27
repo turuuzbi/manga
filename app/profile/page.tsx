@@ -22,6 +22,13 @@ import {
   READING_STATS_STYLES,
 } from "@/app/_components/ReadingStatsGrid";
 import { loadReadingStats } from "@/lib/reading-stats";
+import { loadBadges } from "@/lib/badges";
+import { BADGE_STYLES, BadgeShelf } from "@/app/profile/BadgeShelf";
+import {
+  READING_CALENDAR_STYLES,
+  ReadingCalendar,
+} from "@/app/_components/ReadingCalendar";
+import { RECAP_PATH, RECAP_YEAR, isRecapSeason } from "@/lib/recap-year";
 
 export const dynamic = "force-dynamic";
 
@@ -74,10 +81,17 @@ export default async function ProfilePage() {
     loadReadingStats(user.id),
   ]);
 
+  const badges = await loadBadges(user.id, stats);
+  const earnedCount = badges.filter((badge) => badge.earned).length;
+
   return (
     <>
       <style>{YUME_CARD_STYLES}</style>
-      <style>{PROFILE_STYLES + GALLERY_STYLES + READING_STATS_STYLES}</style>
+      <style>{PROFILE_STYLES +
+          GALLERY_STYLES +
+          READING_STATS_STYLES +
+          READING_CALENDAR_STYLES +
+          BADGE_STYLES}</style>
 
       <div className="yume-surface yume-profile relative min-h-screen">
         <CelestialFrame />
@@ -99,6 +113,25 @@ export default async function ProfilePage() {
           <section id="stats" className="mt-6 scroll-mt-24">
             <SectionHeader eyebrow="Уншлага" title="Миний статистик" />
             <ReadingStatsGrid stats={stats} />
+            <ReadingCalendar today={stats.today} calendar={stats.calendar} />
+            {isRecapSeason() ? (
+              <Link
+                href={RECAP_PATH}
+                prefetch={false}
+                className="yume-pill active mt-6"
+                style={{ fontSize: 14, padding: "11px 22px" }}
+              >
+                Миний {RECAP_YEAR}-г үзэх
+              </Link>
+            ) : null}
+          </section>
+
+          <section id="badges" className="mt-12 scroll-mt-24">
+            <SectionHeader eyebrow="Цуглуулга" title="Миний тэмдэг" />
+            <p className="yp-intro">
+              {badges.length} тэмдгээс {earnedCount} нь таных болжээ.
+            </p>
+            <BadgeShelf badges={badges} />
           </section>
 
           <section id="backgrounds" className="mt-12 scroll-mt-24">

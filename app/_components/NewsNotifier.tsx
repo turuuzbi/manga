@@ -21,9 +21,9 @@ export function useNewsState() {
   );
 }
 
-// No popup where it would get in the way: mid-chapter, in the dashboard, or
-// on the auth screens.
-const QUIET_PATHS = ["/reader", "/admin", "/sign-in", "/sign-up"];
+// No popup where it would get in the way: mid-chapter, during the yearly recap,
+// in the dashboard, or on the auth screens.
+const QUIET_PATHS = ["/reader", "/2026", "/admin", "/sign-in", "/sign-up"];
 
 function isQuietPath(pathname: string) {
   return QUIET_PATHS.some(

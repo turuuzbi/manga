@@ -27,7 +27,7 @@ export const READING_STATS_STYLES = `
 .yrs-value.small { font-size: 22px; line-height: 1.15; }
 .yrs-card.hot .yrs-value { color: #fff; }
 .yrs-label {
-  margin-top: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  margin-top: 6px; font-size: 13px; font-weight: 600;
   color: var(--home-plum-soft, #7a5a72);
 }
 .yrs-card.hot .yrs-label { color: rgba(255,255,255,0.85); }
