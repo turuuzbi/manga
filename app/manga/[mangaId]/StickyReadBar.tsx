@@ -24,14 +24,14 @@ const READBAR_STYLES = `
 }
 .yd-readbar-title {
   flex: 1; min-width: 0;
-  font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 700;
+  font-family: var(--font-display), serif; font-style: italic; font-weight: 700;
   font-size: 16px; line-height: 1.15; color: var(--home-plum, #3a2433);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .yd-readbar-btn {
   display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
   padding: 10px 14px; border-radius: 14px; text-decoration: none;
-  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; color: #fff;
+  font-family: var(--font-body), sans-serif; font-size: 13px; font-weight: 700; color: #fff;
   background: linear-gradient(135deg, #e8637e 0%, #b8405c 100%);
 }
 @media (max-width: 1023.98px) {

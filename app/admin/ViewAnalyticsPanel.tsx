@@ -76,7 +76,7 @@ export function ViewAnalyticsPanel({ series }: { series: SeriesRow[] }) {
           <p
             className="text-2xl font-bold"
             style={{
-              fontFamily: "'Cormorant Garamond', serif",
+              fontFamily: "var(--font-display), serif",
               color: "var(--home-plum)",
             }}
           >

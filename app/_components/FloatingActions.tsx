@@ -46,7 +46,7 @@ html[data-theme="dark"]:not([data-season="christmas"]) .yume-fab {
   position: absolute; right: 58px; bottom: 10px;
   white-space: nowrap;
   padding: 7px 12px; border-radius: 999px;
-  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 600;
+  font-family: var(--font-body), sans-serif; font-size: 12px; font-weight: 600;
   color: #fff; background: rgba(20, 12, 16, 0.86);
 }
 @media (prefers-reduced-motion: reduce) {

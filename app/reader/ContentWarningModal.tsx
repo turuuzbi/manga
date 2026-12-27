@@ -43,21 +43,21 @@ const STYLES = `
 }
 .ycw-eyebrow {
   margin-top: 14px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase;
   color: #c8a24c;
 }
 .ycw-badge {
   display: inline-block; margin-top: 10px;
   padding: 4px 14px; border-radius: 999px;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display), serif;
   font-weight: 700; font-style: italic; font-size: 24px; line-height: 1.15;
   color: #b9577b;
   background: #f8ecee;
 }
 .ycw-body {
   margin-top: 12px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body), sans-serif;
   font-size: 14px; line-height: 1.65; color: #6f5a65;
 }
 .ycw-chapter { margin-top: 8px; font-size: 12px; color: #8c7681; }
@@ -65,7 +65,7 @@ const STYLES = `
 .ycw-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 46px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
   padding: 13px 22px; border-radius: 999px;
   cursor: pointer; border: 1px solid transparent; text-decoration: none;

@@ -77,7 +77,7 @@ export function CommentsSection({
             <p
               className="mt-5"
               style={{
-                fontFamily: "'Cormorant Garamond', serif",
+                fontFamily: "var(--font-display), serif",
                 fontStyle: "italic",
                 fontSize: 22,
                 color: "var(--home-plum)",

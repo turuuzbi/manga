@@ -39,7 +39,7 @@ const CONTINUE_STYLES = `
   padding: 13px 14px 17px 15px;
 }
 .ycn-title {
-  font-family: 'Cormorant Garamond', serif; font-weight: 700;
+  font-family: var(--font-display), serif; font-weight: 700;
   font-size: 18.5px; line-height: 1.14;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }

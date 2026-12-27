@@ -18,9 +18,8 @@ import { thumb } from "@/lib/thumb";
 import { SiteFooter } from "@/app/_components/SiteFooter";
 
 const SCHEDULE_STYLES = `
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Marcellus&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap');
 
-.yume-schedule { font-family: 'Plus Jakarta Sans', sans-serif; }
+.yume-schedule { font-family: var(--font-body), sans-serif; }
 .yume-schedule * { box-sizing: border-box; }
 
 .yume-schedule .ys-top {
@@ -28,7 +27,7 @@ const SCHEDULE_STYLES = `
 }
 .yume-schedule .ys-back {
   display: inline-flex; align-items: center; gap: 6px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
   color: var(--home-plum-soft); text-decoration: none;
   transition: color 0.2s, transform 0.2s;
@@ -45,7 +44,7 @@ const SCHEDULE_STYLES = `
   background: linear-gradient(90deg, var(--home-line-strong), transparent);
 }
 .yume-schedule .ys-day-label {
-  font-family: 'Cormorant Garamond', serif; font-weight: 700;
+  font-family: var(--font-display), serif; font-weight: 700;
   font-size: 20px; line-height: 1.2; color: var(--home-plum);
 }
 .yume-schedule .ys-day.is-today .ys-day-label { color: var(--home-rose-deep); }
@@ -93,7 +92,7 @@ const SCHEDULE_STYLES = `
 .yume-schedule .ys-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .yume-schedule .ys-body { min-width: 0; flex: 1; display: grid; gap: 3px; }
 .yume-schedule .ys-title {
-  font-family: 'Cormorant Garamond', serif; font-weight: 700; font-style: italic;
+  font-family: var(--font-display), serif; font-weight: 700; font-style: italic;
   font-size: 19px; line-height: 1.15; color: var(--home-plum);
   overflow-wrap: anywhere;
 }

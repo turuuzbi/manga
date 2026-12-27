@@ -36,11 +36,10 @@ interface GenreFilter {
 }
 
 const STYLES = `
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Marcellus&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap');
 
 .yume-home * { box-sizing: border-box; }
 .yume-home {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body), sans-serif;
   --home-cream: #fbf2ee;
   --home-blush: #f6e3e8;
   --home-rose: #d27d9c;
@@ -148,7 +147,7 @@ html[data-theme="dark"] .yume-home {
   /* Matches the poster's height, so the figure stands on its bottom edge. */
   height: calc(148px * 4 / 3);
   display: flex; align-items: flex-end;
-  font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800;
+  font-family: var(--font-body), sans-serif; font-weight: 800;
   font-size: 138px; line-height: 0.76; letter-spacing: -0.1em;
   color: var(--home-paper);
   -webkit-text-stroke: 3px var(--home-gold);
@@ -208,7 +207,7 @@ html[data-theme="dark"] .yume-home {
   -webkit-backdrop-filter: blur(8px);
 }
 .yume-hero-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display), serif;
   font-weight: 700; font-style: italic;
   font-size: clamp(1.2rem, 2.2vw, 2rem);
   line-height: 1.12; color: #fff;
@@ -862,7 +861,7 @@ function EmptyState({ genre }: { genre: string | null }) {
       }}
     >
       <Moon size={26} style={{ color: "var(--home-gold)" }} />
-      <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22 }}>
+      <p style={{ fontFamily: "var(--font-display), serif", fontSize: 22 }}>
         {genre ? `"${genre}" төрөлд манга алга байна.` : "Манга алга байна."}
       </p>
     </div>

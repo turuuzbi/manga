@@ -84,26 +84,25 @@ const initialAdminActionState: AdminActionState = {
 };
 
 const ADMIN_STYLES = `
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Marcellus&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap');
 
-.yume-admin { font-family: 'Plus Jakarta Sans', sans-serif; }
+.yume-admin { font-family: var(--font-body), sans-serif; }
 .yume-admin * { box-sizing: border-box; }
 
 .yume-admin .ad-eyebrow {
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 10.5px; letter-spacing: 0.32em; text-transform: uppercase;
   color: var(--home-gold); display: inline-flex; align-items: center; gap: 8px;
 }
 .yume-admin .ad-h1 {
-  font-family: 'Cormorant Garamond', serif; font-weight: 700; font-style: italic;
+  font-family: var(--font-display), serif; font-weight: 700; font-style: italic;
   font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.02; color: var(--home-plum);
 }
 .yume-admin .ad-h2 {
-  font-family: 'Cormorant Garamond', serif; font-weight: 700; font-style: italic;
+  font-family: var(--font-display), serif; font-weight: 700; font-style: italic;
   font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.05; color: var(--home-plum);
 }
 .yume-admin .ad-h3 {
-  font-family: 'Cormorant Garamond', serif; font-weight: 600;
+  font-family: var(--font-display), serif; font-weight: 600;
   font-size: 20px; color: var(--home-plum);
 }
 .yume-admin .ad-sub { font-size: 13.5px; line-height: 1.7; color: var(--home-plum-soft); }
@@ -128,14 +127,14 @@ const ADMIN_STYLES = `
 .yume-admin .ad-back {
   display: inline-flex; align-items: center; gap: 8px;
   border-radius: 999px; border: 1px solid var(--home-line); background: var(--home-paper);
-  padding: 9px 16px; font-family: 'Marcellus', serif;
+  padding: 9px 16px; font-family: var(--font-label), serif;
   font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--home-plum-soft); text-decoration: none; transition: all 0.2s;
 }
 .yume-admin .ad-back:hover { border-color: var(--home-rose); color: var(--home-rose-deep); transform: translateX(-2px); }
 
 .yume-admin .ad-label {
-  display: block; font-family: 'Marcellus', serif;
+  display: block; font-family: var(--font-label), serif;
   font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
   color: var(--home-gold); margin-bottom: 8px;
 }
@@ -160,7 +159,7 @@ const ADMIN_STYLES = `
 .yume-admin .ad-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   border-radius: 14px; padding: 13px 22px;
-  font-family: 'Marcellus', serif; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+  font-family: var(--font-label), serif; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
   cursor: pointer; border: 1px solid transparent; text-decoration: none;
   transition: transform 0.2s, box-shadow 0.2s, filter 0.2s, border-color 0.2s, color 0.2s;
 }
@@ -194,7 +193,7 @@ const ADMIN_STYLES = `
 .yume-admin .ad-tab {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   border-radius: 14px; padding: 13px 16px;
-  font-family: 'Marcellus', serif; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+  font-family: var(--font-label), serif; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
   border: 1px solid var(--home-line); background: var(--home-paper-2); color: var(--home-plum);
   cursor: pointer; transition: all 0.2s;
 }
@@ -211,11 +210,11 @@ const ADMIN_STYLES = `
   display: inline-flex; border-radius: 12px; padding: 8px;
   background: linear-gradient(135deg, var(--home-gold-soft), var(--home-rose)); color: #fff;
 }
-.yume-admin .ad-tile-val { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 20px; color: var(--home-plum); word-break: break-word; }
+.yume-admin .ad-tile-val { font-family: var(--font-display), serif; font-weight: 600; font-size: 20px; color: var(--home-plum); word-break: break-word; }
 
 .yume-admin .ad-chip {
   border-radius: 999px; border: 1px solid var(--home-line); background: var(--home-paper);
-  padding: 5px 12px; font-family: 'Marcellus', serif;
+  padding: 5px 12px; font-family: var(--font-label), serif;
   font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--home-plum-soft);
 }
 
@@ -235,7 +234,7 @@ const ADMIN_STYLES = `
   background: color-mix(in srgb, #e7a3b0 16%, var(--home-paper));
 }
 .yume-admin .ad-danger-eyebrow {
-  font-family: 'Marcellus', serif; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #a8506a;
+  font-family: var(--font-label), serif; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #a8506a;
 }
 
 .yume-admin .ad-banner {
@@ -256,7 +255,7 @@ const ADMIN_STYLES = `
   padding-bottom: 12px; border-bottom: 1px solid var(--home-line);
 }
 .yume-admin .ad-inforow:last-child { border-bottom: none; padding-bottom: 0; }
-.yume-admin .ad-inforow-label { font-family: 'Marcellus', serif; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--home-gold); }
+.yume-admin .ad-inforow-label { font-family: var(--font-label), serif; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--home-gold); }
 .yume-admin .ad-inforow-value { max-width: 62%; text-align: right; font-size: 13.5px; color: var(--home-plum); word-break: break-word; }
 
 .yume-admin .ad-page { border-radius: 18px; background: var(--home-paper-2); border: 1px solid var(--home-line); padding: 14px; }
@@ -1370,7 +1369,7 @@ export function AdminConsole({
                               ? "0 0 0 3px color-mix(in srgb, var(--home-rose) 40%, transparent)"
                               : "none",
                             color: "var(--home-plum-soft)",
-                            fontFamily: "'Marcellus', serif",
+                            fontFamily: "var(--font-label), serif",
                             fontSize: 10,
                             letterSpacing: "0.14em",
                             textTransform: "uppercase",
@@ -2362,7 +2361,7 @@ export function AdminConsole({
                             className="font-medium"
                             style={{
                               color: "var(--home-plum)",
-                              fontFamily: "'Cormorant Garamond', serif",
+                              fontFamily: "var(--font-display), serif",
                               fontSize: 17,
                             }}
                           >

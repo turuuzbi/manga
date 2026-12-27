@@ -41,7 +41,7 @@ export default function AdminError({
             display: "inline-flex",
             alignItems: "center",
             gap: 8,
-            fontFamily: "'Marcellus', serif",
+            fontFamily: "var(--font-label), serif",
             fontSize: 11,
             letterSpacing: "0.28em",
             textTransform: "uppercase",
@@ -53,7 +53,7 @@ export default function AdminError({
         <h1
           className="mt-4"
           style={{
-            fontFamily: "'Cormorant Garamond', serif",
+            fontFamily: "var(--font-display), serif",
             fontStyle: "italic",
             fontWeight: 700,
             fontSize: "2rem",
@@ -91,7 +91,7 @@ export default function AdminError({
             gap: 8,
             borderRadius: 14,
             padding: "13px 22px",
-            fontFamily: "'Marcellus', serif",
+            fontFamily: "var(--font-label), serif",
             fontSize: 12,
             letterSpacing: "0.12em",
             textTransform: "uppercase",

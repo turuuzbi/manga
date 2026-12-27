@@ -40,12 +40,12 @@ export const GALLERY_STYLES = `
   position: absolute; top: 8px; left: 8px;
   display: inline-flex; align-items: center; gap: 4px;
   padding: 4px 9px; border-radius: 999px;
-  font-family: 'Marcellus', serif; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  font-family: var(--font-label), serif; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase;
   color: #fff; background: linear-gradient(135deg, var(--home-rose), var(--home-rose-deep));
 }
 .yume-profile .yp-body { padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 .yume-profile .yp-name {
-  font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 17px; line-height: 1.15;
+  font-family: var(--font-display), serif; font-weight: 700; font-size: 17px; line-height: 1.15;
   color: var(--home-plum);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
@@ -54,7 +54,7 @@ export const GALLERY_STYLES = `
 .yume-profile .yp-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 40px; padding: 9px 12px; border-radius: 999px;
-  font-family: 'Marcellus', serif; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  font-family: var(--font-label), serif; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
   cursor: pointer; border: 1px solid var(--home-line); background: var(--home-paper); color: var(--home-plum);
   transition: border-color 0.2s, color 0.2s, transform 0.2s;
 }

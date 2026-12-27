@@ -65,10 +65,9 @@ export function AuthLayout({
 }
 
 const AUTH_STYLES = `
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
 .yume-auth {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body), sans-serif;
   background: #0b0910;
   color: #f3ece4;
 }
@@ -90,7 +89,7 @@ const AUTH_STYLES = `
 
 .yume-auth .ya-back {
   display: inline-flex; align-items: center; gap: 7px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
   color: rgba(243, 236, 228, 0.6); text-decoration: none;
   transition: color 0.2s, transform 0.2s;
@@ -113,13 +112,13 @@ const AUTH_STYLES = `
 @media (min-width: 1024px) { .yume-auth .ya-logo { height: 148px; } }
 
 .yume-auth .ya-eyebrow {
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 10px; letter-spacing: 0.34em; text-transform: uppercase;
   color: #c8a24c;
 }
 .yume-auth .ya-title {
   margin-top: 10px;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display), serif;
   font-weight: 700; font-style: italic;
   font-size: clamp(2.6rem, 7vw, 4.2rem);
   line-height: 0.98;

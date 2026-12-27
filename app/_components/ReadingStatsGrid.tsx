@@ -20,7 +20,7 @@ export const READING_STATS_STYLES = `
 }
 .yrs-card.hot .yrs-icon { color: #fff; background: rgba(255,255,255,0.18); }
 .yrs-value {
-  margin-top: 10px; font-family: 'Cormorant Garamond', serif;
+  margin-top: 10px; font-family: var(--font-display), serif;
   font-size: 30px; font-weight: 700; line-height: 1; color: var(--home-plum, #3b2440);
   overflow-wrap: anywhere;
 }

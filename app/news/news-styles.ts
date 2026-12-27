@@ -3,14 +3,13 @@
  * `.yume-surface`, so every theme applies without extra rules here.
  */
 export const NEWS_STYLES = `
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Marcellus&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap');
 
-.yume-news { font-family: 'Plus Jakarta Sans', sans-serif; }
+.yume-news { font-family: var(--font-body), sans-serif; }
 .yume-news * { box-sizing: border-box; }
 
 .yume-news .yn-back {
   display: inline-flex; align-items: center; gap: 6px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
   color: var(--home-plum-soft); text-decoration: none;
   transition: color 0.2s, transform 0.2s;
@@ -53,7 +52,7 @@ export const NEWS_STYLES = `
 .yume-news .yn-item.is-lead .yn-excerpt { -webkit-line-clamp: 3; }
 .yume-news .yn-readmore {
   display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
-  font-family: 'Marcellus', serif; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+  font-family: var(--font-label), serif; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--home-rose-deep);
 }
 .yume-news .yn-item.is-lead:hover .yn-readmore svg { transform: translateX(3px); }
@@ -78,7 +77,7 @@ export const NEWS_STYLES = `
 }
 .yume-news .yn-meta {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
   color: var(--home-gold);
 }
@@ -93,7 +92,7 @@ export const NEWS_STYLES = `
 }
 .yume-news .yn-title {
   margin-top: 6px;
-  font-family: 'Cormorant Garamond', serif; font-weight: 700; font-style: italic;
+  font-family: var(--font-display), serif; font-weight: 700; font-style: italic;
   font-size: 21px; line-height: 1.15; color: var(--home-plum);
 }
 .yume-news .yn-item.is-notice .yn-title { font-style: normal; font-weight: 600; font-size: 19px; }
@@ -123,7 +122,7 @@ export const NEWS_STYLES = `
 }
 .yume-news .yn-article-title {
   margin-top: 12px;
-  font-family: 'Cormorant Garamond', serif; font-weight: 700; font-style: italic;
+  font-family: var(--font-display), serif; font-weight: 700; font-style: italic;
   font-size: clamp(2rem, 7vw, 3.2rem); line-height: 1.04; color: var(--home-plum);
   overflow-wrap: anywhere;
 }

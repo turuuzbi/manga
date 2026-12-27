@@ -45,7 +45,7 @@ const PANEL_STYLES = `
   background: var(--home-paper-2); border: 1px solid var(--home-line);
 }
 .yume-admin .np-row.is-editing { border-color: var(--home-rose); box-shadow: 0 0 0 3px color-mix(in srgb, var(--home-rose) 16%, transparent); }
-.yume-admin .np-row-title { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 18px; line-height: 1.2; color: var(--home-plum); }
+.yume-admin .np-row-title { font-family: var(--font-display), serif; font-weight: 700; font-size: 18px; line-height: 1.2; color: var(--home-plum); }
 .yume-admin .np-row-date { margin-top: 3px; font-size: 12px; color: var(--home-plum-soft); }
 .yume-admin .np-row-views {
   margin-top: 4px; display: inline-flex; align-items: center; gap: 5px;

@@ -41,26 +41,26 @@ const STYLES = `
 }
 .yfc-eyebrow {
   margin-top: 14px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase;
   color: #c8a24c;
 }
 .yfc-title {
   margin-top: 8px;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display), serif;
   font-weight: 700; font-style: italic; font-size: 27px; line-height: 1.15;
   color: #56414c;
 }
 .yfc-body {
   margin-top: 10px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body), sans-serif;
   font-size: 13.5px; line-height: 1.65; color: #8c7681;
 }
 .yfc-count { color: #b9577b; font-weight: 600; }
 .yfc-actions { margin-top: 20px; display: flex; flex-direction: column; gap: 9px; }
 .yfc-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase;
   padding: 13px 22px; border-radius: 999px;
   cursor: pointer; border: 1px solid transparent;

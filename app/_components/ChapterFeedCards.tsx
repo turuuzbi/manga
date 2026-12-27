@@ -45,7 +45,7 @@ const STATUS_MODIFIER: Record<ChapterFeedCard["status"], string> = {
 export const CHAPTER_CARD_STYLES = `
 .yume-new {
   position: absolute; top: 8px; left: 8px; z-index: 3;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 9px; letter-spacing: 0.14em; line-height: 1.2;
   padding: 3px 8px; border-radius: 999px;
   color: #fff;
@@ -59,13 +59,13 @@ export const CHAPTER_CARD_STYLES = `
 .yume-card-time {
   display: inline-flex; align-items: center; gap: 5px;
   margin-top: 5px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 10px; letter-spacing: 0.12em;
   color: var(--home-plum-soft);
 }
 .yume-batch {
   margin-left: 2px; padding: 1px 7px; border-radius: 999px;
-  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 10px; font-weight: 700;
+  font-family: var(--font-body), sans-serif; font-size: 10px; font-weight: 700;
   letter-spacing: 0; color: var(--home-rose-deep);
   background: color-mix(in srgb, var(--home-rose) 16%, transparent);
   white-space: nowrap;
@@ -73,7 +73,7 @@ export const CHAPTER_CARD_STYLES = `
 .yume-day-head {
   display: flex; align-items: center; gap: 12px;
   margin: 30px 0 14px;
-  font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 700;
+  font-family: var(--font-display), serif; font-style: italic; font-weight: 700;
   font-size: 22px; color: var(--home-plum);
 }
 .yume-day-head:first-child { margin-top: 4px; }
@@ -82,7 +82,7 @@ export const CHAPTER_CARD_STYLES = `
   background: linear-gradient(90deg, var(--home-line-strong), transparent);
 }
 .yume-day-count {
-  font-family: 'Marcellus', serif; font-style: normal; font-weight: 400;
+  font-family: var(--font-label), serif; font-style: normal; font-weight: 400;
   font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
   color: var(--home-plum-soft);
 }

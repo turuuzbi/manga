@@ -185,7 +185,7 @@ export const RECENT_COMMENTS_STYLES = `
 .ycr-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ycr-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .ycr-title {
-  font-family: 'Cormorant Garamond', serif; font-weight: 700; font-style: italic;
+  font-family: var(--font-display), serif; font-weight: 700; font-style: italic;
   font-size: 17px; line-height: 1.2; color: var(--home-plum);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }

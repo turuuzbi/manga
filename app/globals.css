@@ -74,7 +74,7 @@ html[data-theme="light"] {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans:
-    "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue",
+    var(--font-body), "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue",
     sans-serif;
   --font-mono:
     "SFMono-Regular", "SF Mono", "Cascadia Code", "JetBrains Mono", Consolas,
@@ -498,7 +498,7 @@ html[data-user-bg] body .yume-home {
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: var(--font-body), sans-serif;
   font-size: 10.5px;
   font-weight: 700;
   line-height: 1;

@@ -76,7 +76,7 @@ export function SubscribeClient({
         </p>
         <h1
           className="mt-3 text-3xl font-bold italic sm:text-4xl"
-          style={{ fontFamily: "'Cormorant Garamond', serif", color: "var(--home-plum)" }}
+          style={{ fontFamily: "var(--font-display), serif", color: "var(--home-plum)" }}
         >
           Хязгааргүй унших багц
         </h1>
@@ -181,7 +181,7 @@ export function SubscribeClient({
               </p>
               <p
                 className="mt-2 flex flex-wrap items-baseline gap-x-2 text-2xl font-bold"
-                style={{ fontFamily: "'Cormorant Garamond', serif", color: "var(--home-plum)" }}
+                style={{ fontFamily: "var(--font-display), serif", color: "var(--home-plum)" }}
                 aria-label={
                   entry.discounted
                     ? `Сунгалтын үнэ ${formatTugrug(entry.price)}, энгийн үнэ ${formatTugrug(entry.regularPrice)}`
@@ -233,7 +233,7 @@ export function SubscribeClient({
       >
         <h2
           className="flex items-center gap-2 text-2xl font-bold italic"
-          style={{ fontFamily: "'Cormorant Garamond', serif", color: "var(--home-plum)" }}
+          style={{ fontFamily: "var(--font-display), serif", color: "var(--home-plum)" }}
         >
           <Crown size={19} style={{ color: "var(--home-gold)" }} />
           Эрх авах

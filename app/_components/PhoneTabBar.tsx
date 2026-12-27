@@ -28,7 +28,7 @@ const TAB_STYLES = `
   .yume-tab {
     display: flex; flex-direction: column; align-items: center; gap: 3px;
     padding: 5px 0 3px; border-radius: 12px;
-    font-family: 'Plus Jakarta Sans', sans-serif; font-size: 10.5px; font-weight: 600;
+    font-family: var(--font-body), sans-serif; font-size: 10.5px; font-weight: 600;
     color: var(--home-plum-soft, #7a6470); text-decoration: none;
     -webkit-tap-highlight-color: transparent;
     transition: color 0.2s, background 0.2s;

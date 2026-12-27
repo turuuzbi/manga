@@ -152,10 +152,10 @@ const loadRanking = unstable_cache(computeRanking, ["ranking-v1"], {
 });
 
 const RANK_STYLES = `
-.yume-rank { font-family: 'Plus Jakarta Sans', sans-serif; }
+.yume-rank { font-family: var(--font-body), sans-serif; }
 .yume-rank .yr-back {
   display: inline-flex; align-items: center; gap: 6px;
-  font-family: 'Marcellus', serif; font-size: 12px; letter-spacing: 0.16em;
+  font-family: var(--font-label), serif; font-size: 12px; letter-spacing: 0.16em;
   text-transform: uppercase; color: var(--home-plum-soft); text-decoration: none;
 }
 .yume-rank .yr-back:hover { color: var(--home-rose-deep); }
@@ -184,7 +184,7 @@ const RANK_STYLES = `
 .yume-rank .yr-medal {
   position: absolute; left: 50%; bottom: -1px; transform: translateX(-50%);
   min-width: 46px; padding: 6px 12px 5px; border-radius: 14px 14px 0 0;
-  font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 22px; line-height: 1;
+  font-family: var(--font-display), serif; font-weight: 700; font-size: 22px; line-height: 1;
   color: #fff; background: linear-gradient(135deg, #b8405c, #e8637e);
 }
 .yume-rank .p1 .yr-medal { background: linear-gradient(135deg, #b38a2e, #e8c66a); color: #2a1a05; }
@@ -192,7 +192,7 @@ const RANK_STYLES = `
 .yume-rank .p3 .yr-medal { background: linear-gradient(135deg, #8a5a32, #d29a68); color: #24130a; }
 .yume-rank .yr-crown { display: block; margin: 0 auto 6px; color: var(--home-gold); }
 .yume-rank .yr-podium-title {
-  margin-top: 10px; font-family: 'Cormorant Garamond', serif; font-weight: 700;
+  margin-top: 10px; font-family: var(--font-display), serif; font-weight: 700;
   font-size: clamp(14px, 2.2vw, 20px); line-height: 1.15;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
@@ -207,13 +207,13 @@ const RANK_STYLES = `
 }
 .yume-rank .yr-row:hover { border-color: var(--home-rose); transform: translateX(2px); }
 .yume-rank .yr-num {
-  text-align: center; font-family: 'Cormorant Garamond', serif; font-weight: 700;
+  text-align: center; font-family: var(--font-display), serif; font-weight: 700;
   font-size: 26px; color: var(--home-gold); font-variant-numeric: tabular-nums;
 }
 .yume-rank .yr-thumb { width: 54px; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background: var(--home-paper-2); }
 .yume-rank .yr-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .yume-rank .yr-name {
-  font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 19px; line-height: 1.15;
+  font-family: var(--font-display), serif; font-weight: 700; font-size: 19px; line-height: 1.15;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .yume-rank .yr-sub { margin-top: 3px; font-size: 12px; color: var(--home-plum-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

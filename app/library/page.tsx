@@ -44,10 +44,10 @@ const TABS: { value: Tab; label: string; empty: string }[] = [
 ];
 
 const SHELF_STYLES = `
-.yume-shelf { font-family: 'Plus Jakarta Sans', sans-serif; }
+.yume-shelf { font-family: var(--font-body), sans-serif; }
 .yume-shelf .ysh-back {
   display: inline-flex; align-items: center; gap: 6px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
   color: var(--home-plum-soft); text-decoration: none;
 }
@@ -82,17 +82,17 @@ const SHELF_STYLES = `
 .yume-shelf .ysh-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .yume-shelf .ysh-new {
   position: absolute; top: 5px; left: 5px;
-  font-family: 'Marcellus', serif; font-size: 8.5px; letter-spacing: 0.08em;
+  font-family: var(--font-label), serif; font-size: 8.5px; letter-spacing: 0.08em;
   padding: 2px 6px; border-radius: 999px; color: #fff;
   background: linear-gradient(135deg, #e8637e 0%, #b8405c 100%);
 }
 .yume-shelf .ysh-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .yume-shelf .ysh-status {
-  font-family: 'Marcellus', serif; font-size: 10px; letter-spacing: 0.14em;
+  font-family: var(--font-label), serif; font-size: 10px; letter-spacing: 0.14em;
   text-transform: uppercase; color: var(--home-gold);
 }
 .yume-shelf .ysh-title {
-  font-family: 'Cormorant Garamond', serif; font-weight: 700;
+  font-family: var(--font-display), serif; font-weight: 700;
   font-size: 19px; line-height: 1.15; margin: 0;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
@@ -107,7 +107,7 @@ const SHELF_STYLES = `
 .yume-shelf .ysh-meta { font-size: 12px; color: var(--home-plum-soft); }
 .yume-shelf .ysh-go {
   margin-top: auto; display: inline-flex; align-items: center; gap: 4px;
-  font-family: 'Marcellus', serif; font-size: 11px; letter-spacing: 0.14em;
+  font-family: var(--font-label), serif; font-size: 11px; letter-spacing: 0.14em;
   text-transform: uppercase; color: var(--home-rose-deep);
 }
 .yume-shelf .ysh-empty {

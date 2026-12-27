@@ -911,7 +911,7 @@ function EditorStyles() {
 .pe-head { display: flex; align-items: center; justify-content: space-between;
   padding: 16px 18px; border-bottom: 1px solid var(--home-line); }
 .pe-head-title { display: inline-flex; align-items: center; gap: 9px;
-  font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 700;
+  font-family: var(--font-display), serif; font-style: italic; font-weight: 700;
   font-size: 20px; color: var(--home-plum); }
 .pe-head-title svg { color: var(--home-rose-deep); }
 .pe-close { padding: 8px; }
@@ -945,7 +945,7 @@ function EditorStyles() {
 
 .pe-controls { display: flex; flex-direction: column; gap: 16px; }
 .pe-group { display: flex; flex-direction: column; gap: 9px; }
-.pe-group-label { font-family: 'Marcellus', serif; font-size: 10px; letter-spacing: 0.16em;
+.pe-group-label { font-family: var(--font-label), serif; font-size: 10px; letter-spacing: 0.16em;
   text-transform: uppercase; color: var(--home-gold); }
 .pe-chips { display: flex; flex-wrap: wrap; gap: 7px; }
 .pe-chip { padding: 7px 12px; border-radius: 10px; font-size: 11px; cursor: pointer;
@@ -974,7 +974,7 @@ function EditorStyles() {
   cursor: pointer; border: 2px solid #fff; background: var(--home-rose-deep); }
 
 .pe-reset { align-self: flex-start; background: none; border: none; cursor: pointer; padding: 2px 0;
-  font-family: 'Marcellus', serif; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  font-family: var(--font-label), serif; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--home-plum-soft); text-decoration: underline; text-underline-offset: 3px; }
 .pe-reset:hover { color: var(--home-rose-deep); }
 

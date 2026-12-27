@@ -32,14 +32,13 @@ import { RatingStars } from "@/app/manga/[mangaId]/SeriesEngagement";
 export const dynamic = "force-dynamic";
 
 const PREVIEW_STYLES = `
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Marcellus&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap');
 
-.yume-detail { font-family: 'Plus Jakarta Sans', sans-serif; }
+.yume-detail { font-family: var(--font-body), sans-serif; }
 .yume-detail * { box-sizing: border-box; }
 
 .yume-detail .yd-back {
   display: inline-flex; align-items: center; gap: 6px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
   color: var(--home-plum-soft); text-decoration: none;
   transition: color 0.2s, transform 0.2s;
@@ -47,14 +46,14 @@ const PREVIEW_STYLES = `
 .yume-detail .yd-back:hover { color: var(--home-rose-deep); transform: translateX(-2px); }
 
 .yume-detail .yd-eyebrow {
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase;
   color: var(--home-gold);
   display: inline-flex; align-items: center; gap: 8px;
 }
 
 .yume-detail .yd-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display), serif;
   font-weight: 700; font-style: italic; line-height: 0.98;
 }
 
@@ -110,7 +109,7 @@ const PREVIEW_STYLES = `
 }
 .yume-detail .yd-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .yume-detail .yd-tag {
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
   padding: 5px 12px; border-radius: 999px;
   color: var(--home-on-dark-soft);
@@ -125,7 +124,7 @@ const PREVIEW_STYLES = `
   font-size: 13px; color: rgba(255, 245, 248, 0.82);
 }
 .yume-detail .yd-hero-stat strong {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display), serif;
   font-size: 20px; font-weight: 700; color: #fff;
   font-variant-numeric: tabular-nums;
 }
@@ -134,7 +133,7 @@ const PREVIEW_STYLES = `
 /* ── Buttons ── */
 .yume-detail .yd-btn {
   display: inline-flex; align-items: center; gap: 8px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
   padding: 13px 28px; border-radius: 999px;
   color: #fff; text-decoration: none; cursor: pointer;
@@ -146,7 +145,7 @@ const PREVIEW_STYLES = `
 .yume-detail .yd-btn:hover { transform: translateY(-2px); box-shadow: 0 20px 36px -12px var(--home-rose-deep); }
 .yume-detail .yd-btn-muted {
   display: inline-flex; align-items: center; gap: 8px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
   padding: 13px 26px; border-radius: 999px;
   color: var(--home-on-dark-soft);
@@ -157,7 +156,7 @@ const PREVIEW_STYLES = `
 /* Secondary "choose poster" action — glass button beside the primary CTA */
 .yume-detail .yd-poster-btn {
   display: inline-flex; align-items: center; gap: 8px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
   padding: 12px 20px; border-radius: 999px;
   color: #fff; cursor: pointer;
@@ -175,7 +174,7 @@ const PREVIEW_STYLES = `
 .yume-detail .yd-save-wrap { display: inline-flex; flex-direction: column; gap: 6px; }
 .yume-detail .yd-save-btn {
   display: inline-flex; align-items: center; gap: 8px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
   padding: 12px 20px; border-radius: 999px;
   color: #fff; cursor: pointer;
@@ -204,14 +203,14 @@ const PREVIEW_STYLES = `
   color: var(--home-plum-soft); font-size: 13px;
 }
 .yume-detail .yd-rating-summary strong {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display), serif;
   font-size: 26px; font-weight: 700; color: var(--home-plum);
   font-variant-numeric: tabular-nums;
 }
 .yume-detail .yd-rating-icon { color: var(--home-gold); fill: var(--home-gold); align-self: center; }
 .yume-detail .yd-rating-mine { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .yume-detail .yd-rating-label {
-  font-family: 'Marcellus', serif; font-size: 11px;
+  font-family: var(--font-label), serif; font-size: 11px;
   letter-spacing: 0.16em; text-transform: uppercase; color: var(--home-plum-soft);
 }
 .yume-detail .yd-rating-stars { display: inline-flex; gap: 2px; }
@@ -258,13 +257,13 @@ const PREVIEW_STYLES = `
   gap: 12px; margin-bottom: 18px;
 }
 .yume-detail .yd-sheet-sub {
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase;
   color: var(--home-gold);
 }
 .yume-detail .yd-sheet-title {
   margin-top: 4px;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display), serif;
   font-weight: 700; font-style: italic; font-size: 27px;
   color: var(--home-plum);
 }
@@ -319,7 +318,7 @@ const PREVIEW_STYLES = `
   color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
 }
 .yume-detail .yd-poster-lock-label {
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
 }
 @keyframes yd-fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -352,25 +351,25 @@ const PREVIEW_STYLES = `
 }
 .yume-detail .yd-stat { background: var(--home-paper); padding: 16px 18px; }
 .yume-detail .yd-stat-label {
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
   color: var(--home-gold);
 }
 .yume-detail .yd-stat-value {
   margin-top: 6px;
-  font-family: 'Cormorant Garamond', serif; font-weight: 600;
+  font-family: var(--font-display), serif; font-weight: 600;
   font-size: 20px; color: var(--home-plum);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
 /* ── Section heading ── */
 .yume-detail .yd-section-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display), serif;
   font-weight: 700; font-style: italic;
   font-size: clamp(26px, 3.4vw, 38px); color: var(--home-plum);
 }
 .yume-detail .yd-count {
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
   color: var(--home-plum-soft);
 }
@@ -384,7 +383,7 @@ const PREVIEW_STYLES = `
 }
 .yume-detail .yd-sort-btn {
   display: inline-flex; align-items: center; gap: 5px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
   padding: 7px 12px; border-radius: 999px;
   color: var(--home-plum-soft); background: none; border: none;
@@ -427,7 +426,7 @@ const PREVIEW_STYLES = `
 .yume-detail .yd-chapter-lock {
   position: absolute; top: 6px; left: 6px; z-index: 2;
   display: inline-flex; align-items: center; gap: 4px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
   padding: 4px 8px; border-radius: 999px;
   color: #fff;
@@ -436,12 +435,12 @@ const PREVIEW_STYLES = `
   backdrop-filter: blur(4px);
 }
 .yume-detail .yd-chapter-num {
-  font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 700;
+  font-family: var(--font-display), serif; font-style: italic; font-weight: 700;
   font-size: 30px; color: var(--home-gold);
 }
 .yume-detail .yd-chapter-body { padding: 14px 18px; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 .yume-detail .yd-chapter-title {
-  font-family: 'Cormorant Garamond', serif; font-weight: 600;
+  font-family: var(--font-display), serif; font-weight: 600;
   font-size: 19px; line-height: 1.2; color: var(--home-plum);
 }
 .yume-detail .yd-chapter:hover .yd-chapter-title { color: var(--home-rose-deep); }
@@ -449,7 +448,7 @@ const PREVIEW_STYLES = `
   display: inline-flex; align-items: center;
   margin-left: 10px; padding: 3px 9px; border-radius: 999px;
   vertical-align: 3px;
-  font-family: 'Marcellus', serif; font-style: normal;
+  font-family: var(--font-label), serif; font-style: normal;
   font-size: 9.5px; letter-spacing: 0.16em; line-height: 1.2;
   color: #fff;
   background: linear-gradient(135deg, #e8637e 0%, #b8405c 100%);
@@ -464,7 +463,7 @@ const PREVIEW_STYLES = `
   display: none; align-items: center; gap: 8px;
   padding: 0 22px; border-left: 1px solid var(--home-line);
   color: var(--home-rose-deep);
-  font-family: 'Marcellus', serif; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+  font-family: var(--font-label), serif; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
   white-space: nowrap;
 }
 .yume-detail .yd-chapter-go svg { transition: transform 0.2s; }
@@ -499,7 +498,7 @@ const PREVIEW_STYLES = `
 .yume-detail .yd-jump input:focus { outline: 2px solid var(--home-rose); outline-offset: 1px; }
 .yume-detail .yd-jump button,
 .yume-detail .yd-more {
-  font-family: 'Marcellus', serif; font-size: 11px; letter-spacing: 0.12em;
+  font-family: var(--font-label), serif; font-size: 11px; letter-spacing: 0.12em;
   padding: 8px 16px; cursor: pointer; color: #fff; border: none;
   background: linear-gradient(135deg, var(--home-rose) 0%, var(--home-rose-deep) 100%);
 }
@@ -569,7 +568,7 @@ const PREVIEW_STYLES = `
   border-radius: 16px; border: 1px dashed var(--home-line-strong);
   background: var(--home-paper-2); padding: 52px 24px; text-align: center;
   color: var(--home-plum);
-  font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 22px;
+  font-family: var(--font-display), serif; font-style: italic; font-size: 22px;
 }
 
 /* ── Comments ── */
@@ -591,23 +590,23 @@ const PREVIEW_STYLES = `
   border: 1px solid var(--home-line-strong);
   background: linear-gradient(135deg, var(--home-gold-soft), var(--home-rose));
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Marcellus', serif; font-weight: 600; color: #fff;
+  font-family: var(--font-label), serif; font-weight: 600; color: #fff;
   text-transform: uppercase; flex-shrink: 0;
 }
 .yume-detail .yd-name {
-  font-family: 'Cormorant Garamond', serif; font-weight: 600;
+  font-family: var(--font-display), serif; font-weight: 600;
   font-size: 17px; color: var(--home-plum); line-height: 1.1;
   transition: color 0.2s;
 }
 .yume-detail a:hover .yd-name { color: var(--home-rose-deep); }
 .yume-detail .yd-sub {
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase;
   color: var(--home-gold); margin-top: 2px;
 }
 .yume-detail .yd-time {
   margin-left: auto;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--home-plum-soft); white-space: nowrap;
 }
@@ -635,7 +634,7 @@ const PREVIEW_STYLES = `
 }
 .yume-detail .yd-textbtn {
   display: inline-flex; align-items: center; gap: 6px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
   color: var(--home-plum-soft); background: none; border: none;
   cursor: pointer; padding: 0; text-decoration: none;

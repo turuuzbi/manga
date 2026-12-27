@@ -788,7 +788,7 @@ export const DIRECT_UPLOAD_STYLES = `
   position: absolute; left: 6px; top: 6px;
   display: inline-flex; align-items: center; gap: 3px;
   padding: 3px 7px; border-radius: 999px;
-  font-family: 'Marcellus', serif; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+  font-family: var(--font-label), serif; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
   color: #fff; background: linear-gradient(135deg, var(--home-rose), var(--home-rose-deep));
 }
 .yume-admin .du-meta { min-width: 0; flex: 1; }

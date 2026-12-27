@@ -110,7 +110,7 @@ export function UsersTablePanel() {
             <p
               className="text-xl font-bold leading-tight"
               style={{
-                fontFamily: "'Cormorant Garamond', serif",
+                fontFamily: "var(--font-display), serif",
                 color: "var(--home-plum)",
               }}
             >
@@ -125,7 +125,7 @@ export function UsersTablePanel() {
             <p
               className="text-xl font-bold leading-tight"
               style={{
-                fontFamily: "'Cormorant Garamond', serif",
+                fontFamily: "var(--font-display), serif",
                 color: "var(--home-plum)",
               }}
             >

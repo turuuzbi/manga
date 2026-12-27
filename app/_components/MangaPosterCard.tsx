@@ -36,7 +36,8 @@ const STATUS_BADGE_MODIFIER: Record<MangaStatusValue, string> = {
   ONESHOT: " is-oneshot",
 };
 
-const DEFAULT_TITLE_FONT = "Cormorant Garamond";
+/** The site's own title face (app/layout.tsx). */
+const DEFAULT_TITLE_FONT = "var(--font-display)";
 // Title fonts offered in the admin. Every one was checked against its font
 // file for the full Mongolian alphabet, Ө Ү ө ү included — the previous list
 // (Bangers, Permanent Marker, Anton, Bungee, Bowlby One, Creepster, Black Ops
@@ -61,7 +62,7 @@ export function formatFontFamily(fontName: string | null | undefined) {
   const family = (fontName ?? "").trim();
 
   if (!family) {
-    return `'${DEFAULT_TITLE_FONT}', serif`;
+    return `${DEFAULT_TITLE_FONT}, serif`;
   }
 
   const fallback = FONT_FAMILY_FALLBACKS[family] ?? "serif";
@@ -98,7 +99,7 @@ export function getGenreLabel(manga: MangaSeries, activeGenre: string | null) {
  */
 export const YUME_CARD_STYLES = `
 .yume-eyebrow {
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 11px;
   letter-spacing: 0.42em;
   text-transform: uppercase;
@@ -108,7 +109,7 @@ export const YUME_CARD_STYLES = `
   gap: 8px;
 }
 .yume-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display), serif;
   font-weight: 700;
   font-style: italic;
   font-size: clamp(28px, 4.2vw, 44px);
@@ -124,7 +125,7 @@ export const YUME_CARD_STYLES = `
 }
 .yume-viewall {
   display: inline-flex; align-items: center; gap: 4px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
   color: var(--home-rose-deep); text-decoration: none; white-space: nowrap;
   transition: color 0.2s, transform 0.2s;
@@ -218,7 +219,7 @@ export const YUME_CARD_STYLES = `
 }
 .yume-chip {
   position: absolute; left: 10px; bottom: 10px; z-index: 3;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 10px; letter-spacing: 0.12em;
   padding: 4px 10px; border-radius: 999px;
   color: #fff;
@@ -263,7 +264,7 @@ export const YUME_CARD_STYLES = `
   border-color: transparent;
 }
 .yume-card-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display), serif;
   font-weight: 600;
   font-size: 18px;
   line-height: 1.16;
@@ -277,14 +278,14 @@ export const YUME_CARD_STYLES = `
 }
 .yume-card:hover .yume-card-title { color: var(--home-rose-deep); }
 .yume-card-genre {
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 9.5px; letter-spacing: 0.24em; text-transform: uppercase;
   color: var(--home-gold);
   margin-top: 4px;
 }
 
 .yume-pill {
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 11px; letter-spacing: 0.1em;
   padding: 7px 16px; border-radius: 999px;
   border: 1px solid var(--home-line);

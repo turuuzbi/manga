@@ -12,7 +12,7 @@ const BAND_STYLES = `
 }
 .yhb:focus-visible { outline: 3px solid #d9a54a; outline-offset: 3px; }
 .yhb-title {
-  font-family: 'Cormorant Garamond', serif; font-weight: 700; font-style: italic;
+  font-family: var(--font-display), serif; font-weight: 700; font-style: italic;
   font-size: clamp(25px, 3.4vw, 38px); line-height: 1.04; text-wrap: balance;
 }
 .yhb-text { margin-top: 8px; font-size: 14px; line-height: 1.55; max-width: 44ch; color: rgba(255, 247, 238, 0.86); }
@@ -26,7 +26,7 @@ const BAND_STYLES = `
 .yhb-year .yhb-go { background: #fff7ee; color: #7d1626; }
 .yhb-digits {
   display: flex; justify-content: center; gap: 0.01em;
-  font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800;
+  font-family: var(--font-body), sans-serif; font-weight: 800;
   font-size: clamp(104px, 31vw, 200px); line-height: 0.8; letter-spacing: -0.07em;
   user-select: none;
 }

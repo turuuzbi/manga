@@ -25,7 +25,7 @@ main:has(+ .yume-footer) { min-height: calc(100svh - 250px); }
   position: relative; z-index: 10;
   margin-top: 8px;
   border-top: 1px solid var(--home-line);
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body), sans-serif;
   color: var(--home-plum-soft);
 }
 .yume-footer-inner {
@@ -36,13 +36,13 @@ main:has(+ .yume-footer) { min-height: calc(100svh - 250px); }
 }
 @media (min-width: 768px) { .yume-footer-inner { padding: 32px 32px 40px; } }
 .yume-footer-brand {
-  font-family: 'Cormorant Garamond', serif; font-weight: 700; font-style: italic;
+  font-family: var(--font-display), serif; font-weight: 700; font-style: italic;
   font-size: 20px; color: var(--home-plum); text-decoration: none;
 }
 .yume-footer-copy { font-size: 12px; margin-top: 2px; }
 .yume-footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .yume-footer a.yume-footer-link {
-  font-family: 'Marcellus', serif; font-size: 13px; letter-spacing: 0.04em;
+  font-family: var(--font-label), serif; font-size: 13px; letter-spacing: 0.04em;
   color: var(--home-plum-soft); text-decoration: none;
   transition: color 0.2s;
 }

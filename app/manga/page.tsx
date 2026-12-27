@@ -18,14 +18,13 @@ import { SiteFooter } from "@/app/_components/SiteFooter";
 export const dynamic = "force-dynamic";
 
 const LIBRARY_STYLES = `
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Marcellus&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap');
 
-.yume-library { font-family: 'Plus Jakarta Sans', sans-serif; }
+.yume-library { font-family: var(--font-body), sans-serif; }
 .yume-library * { box-sizing: border-box; }
 
 .yume-library .yl-back {
   display: inline-flex; align-items: center; gap: 6px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
   color: var(--home-plum-soft); text-decoration: none;
   transition: color 0.2s, transform 0.2s;
@@ -63,7 +62,7 @@ const LIBRARY_STYLES = `
   margin-top: 18px;
 }
 .yume-library .yl-group-label {
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase;
   color: var(--home-gold);
   width: 100%; margin-bottom: 2px;
@@ -80,7 +79,7 @@ const LIBRARY_STYLES = `
   background: color-mix(in srgb, var(--home-rose) 7%, var(--home-paper));
 }
 .yume-library .yl-active-label {
-  font-family: 'Marcellus', serif; font-size: 10.5px; letter-spacing: 0.2em;
+  font-family: var(--font-label), serif; font-size: 10.5px; letter-spacing: 0.2em;
   text-transform: uppercase; color: var(--home-plum-soft); margin-right: 2px;
 }
 .yume-library .yl-active-chip {
@@ -93,13 +92,13 @@ const LIBRARY_STYLES = `
 .yume-library .yl-active-chip:hover { filter: brightness(1.08); }
 .yume-library .yl-active-chip svg { opacity: 0.85; }
 .yume-library .yl-active-clear {
-  margin-left: auto; font-family: 'Marcellus', serif; font-size: 11px;
+  margin-left: auto; font-family: var(--font-label), serif; font-size: 11px;
   letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--home-rose-deep); text-decoration: none;
 }
 .yume-library .yl-active-clear:hover { text-decoration: underline; }
 .yume-library .yl-count {
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
   color: var(--home-plum-soft);
 }
@@ -457,7 +456,7 @@ export default async function MangaLibraryPage({
               <p
                 className="mt-3"
                 style={{
-                  fontFamily: "'Cormorant Garamond', serif",
+                  fontFamily: "var(--font-display), serif",
                   fontSize: 22,
                 }}
               >

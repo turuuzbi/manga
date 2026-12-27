@@ -4,7 +4,7 @@ export const LOST_STYLES = `
   text-align: center; max-width: 36rem; margin: 0 auto; padding: 24px 0 8px;
 }
 .yume-lost-code {
-  font-family: 'Cormorant Garamond', serif; font-weight: 700; font-style: italic;
+  font-family: var(--font-display), serif; font-weight: 700; font-style: italic;
   font-size: clamp(88px, 18vw, 150px); line-height: 0.9;
   background: linear-gradient(135deg, var(--home-rose) 0%, var(--home-gold) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -12,7 +12,7 @@ export const LOST_STYLES = `
 }
 .yume-lost-title {
   margin-top: 14px;
-  font-family: 'Cormorant Garamond', serif; font-weight: 700; font-style: italic;
+  font-family: var(--font-display), serif; font-weight: 700; font-style: italic;
   font-size: clamp(28px, 5vw, 40px); color: var(--home-plum);
 }
 .yume-lost-text {
@@ -25,7 +25,7 @@ export const LOST_STYLES = `
   display: inline-flex; align-items: center; gap: 7px;
   padding: 10px 18px; border-radius: 999px;
   border: 1px solid var(--home-line-strong);
-  font-family: 'Marcellus', serif; font-size: 13px; letter-spacing: 0.08em;
+  font-family: var(--font-label), serif; font-size: 13px; letter-spacing: 0.08em;
   color: var(--home-plum); text-decoration: none; cursor: pointer;
   background: color-mix(in srgb, var(--home-paper) 70%, transparent);
   transition: border-color 0.2s, transform 0.2s;

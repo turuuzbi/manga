@@ -23,13 +23,12 @@ export function updatesPageHref(page: number) {
 }
 
 const UPDATES_STYLES = `
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Marcellus&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap');
 
-.yume-updates { font-family: 'Plus Jakarta Sans', sans-serif; }
+.yume-updates { font-family: var(--font-body), sans-serif; }
 .yume-updates * { box-sizing: border-box; }
 .yume-updates .yu-back {
   display: inline-flex; align-items: center; gap: 6px;
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
   color: var(--home-plum-soft); text-decoration: none;
   transition: color 0.2s, transform 0.2s;
@@ -40,7 +39,7 @@ const UPDATES_STYLES = `
   margin-top: 36px;
 }
 .yume-updates .yu-page-count {
-  font-family: 'Marcellus', serif;
+  font-family: var(--font-label), serif;
   font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
   color: var(--home-plum-soft);
 }

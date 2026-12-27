@@ -70,7 +70,7 @@ html[data-theme="dark"] .ynp-overlay {
 .ynp-close:hover { color: var(--ynp-rose-deep); }
 .ynp-eyebrow {
   display: inline-flex; align-items: center; gap: 8px;
-  font-family: 'Marcellus', serif; font-size: 10.5px; letter-spacing: 0.3em; text-transform: uppercase;
+  font-family: var(--font-label), serif; font-size: 10.5px; letter-spacing: 0.3em; text-transform: uppercase;
   color: var(--ynp-gold);
 }
 .ynp-icon {
@@ -80,7 +80,7 @@ html[data-theme="dark"] .ynp-overlay {
 }
 .ynp-title {
   margin-top: 12px; padding-right: 26px;
-  font-family: 'Cormorant Garamond', serif; font-weight: 700; font-style: italic;
+  font-family: var(--font-display), serif; font-weight: 700; font-style: italic;
   font-size: 26px; line-height: 1.12; color: var(--ynp-plum);
 }
 .ynp-media {
@@ -92,17 +92,17 @@ html[data-theme="dark"] .ynp-overlay {
 .ynp-media.is-notice { aspect-ratio: 3 / 4; max-width: 150px; margin-left: auto; margin-right: auto; }
 .ynp-body {
   margin-top: 10px;
-  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; line-height: 1.65;
+  font-family: var(--font-body), sans-serif; font-size: 14px; line-height: 1.65;
   color: var(--ynp-plum-soft);
 }
 .ynp-more {
-  margin-top: 10px; font-family: 'Marcellus', serif; font-size: 11px; letter-spacing: 0.16em;
+  margin-top: 10px; font-family: var(--font-label), serif; font-size: 11px; letter-spacing: 0.16em;
   text-transform: uppercase; color: var(--ynp-rose-deep);
 }
 .ynp-actions { margin-top: 18px; display: flex; flex-direction: column; gap: 9px; }
 .ynp-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  font-family: 'Marcellus', serif; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
+  font-family: var(--font-label), serif; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
   padding: 14px 22px; border-radius: 999px; cursor: pointer; text-decoration: none;
   border: 1px solid transparent; transition: transform 0.18s;
 }

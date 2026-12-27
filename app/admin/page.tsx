@@ -25,7 +25,7 @@ export default async function AdminPage() {
         >
           <p
             style={{
-              fontFamily: "'Marcellus', serif",
+              fontFamily: "var(--font-label), serif",
               fontSize: 11,
               letterSpacing: "0.32em",
               textTransform: "uppercase",
@@ -37,7 +37,7 @@ export default async function AdminPage() {
           <h1
             className="mt-4"
             style={{
-              fontFamily: "'Cormorant Garamond', serif",
+              fontFamily: "var(--font-display), serif",
               fontStyle: "italic",
               fontWeight: 700,
               fontSize: "2.4rem",

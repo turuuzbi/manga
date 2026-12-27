@@ -16,8 +16,7 @@ import { formatDateDots } from "@/lib/relative-time";
 export const dynamic = "force-dynamic";
 
 const FONTS = `
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-.yume-subscribe { font-family: 'Plus Jakarta Sans', sans-serif; }
+.yume-subscribe { font-family: var(--font-body), sans-serif; }
 .yume-subscribe * { box-sizing: border-box; }
 .ysub-best {
   position: absolute; top: -10px; left: 16px;
@@ -41,7 +40,7 @@ const FONTS = `
   text-align: center; color: var(--home-plum-soft);
 }
 .ysub-compare-row > span.is-premium { color: var(--home-rose-deep); font-weight: 700; }
-.ysub-compare-head { border-top: 0; font-family: 'Marcellus', serif; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+.ysub-compare-head { border-top: 0; font-family: var(--font-label), serif; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
 .ysub-compare-head > span.is-premium {
   color: var(--home-gold);
 }

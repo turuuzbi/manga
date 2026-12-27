@@ -72,7 +72,7 @@ const PANEL_STYLES = `
 }
 .yume-admin .sp-row .ad-select { padding-right: 34px; background-position: right 10px center; }
 .yume-admin .sp-mini {
-  font-family: 'Marcellus', serif; font-size: 9px; letter-spacing: 0.16em;
+  font-family: var(--font-label), serif; font-size: 9px; letter-spacing: 0.16em;
   text-transform: uppercase; color: var(--home-gold);
 }
 .yume-admin .sp-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
@@ -98,7 +98,7 @@ const PANEL_STYLES = `
   }
   .yume-admin .sp-head {
     display: grid; padding: 0 13px;
-    font-family: 'Marcellus', serif; font-size: 10px; letter-spacing: 0.16em;
+    font-family: var(--font-label), serif; font-size: 10px; letter-spacing: 0.16em;
     text-transform: uppercase; color: var(--home-gold);
   }
   .yume-admin .sp-head span:last-child { width: 44px; }
