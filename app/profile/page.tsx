@@ -23,7 +23,8 @@ import {
 } from "@/app/_components/ReadingStatsGrid";
 import { loadReadingStats } from "@/lib/reading-stats";
 import { loadBadges } from "@/lib/badges";
-import { DAILY_GOAL_STYLES, DailyGoal } from "@/app/profile/DailyGoal";
+import { DailyGoal } from "@/app/profile/DailyGoal";
+import { DAILY_GOAL_STYLES } from "@/app/profile/daily-goal-styles";
 import { BADGE_STYLES, BadgeShelf } from "@/app/profile/BadgeShelf";
 import {
   READING_CALENDAR_STYLES,

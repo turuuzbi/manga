@@ -162,7 +162,7 @@ const PREVIEW_STYLES = `
   display: inline-flex; align-items: center; gap: 8px;
   font-family: var(--font-label), serif;
   font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
-  padding: 12px 20px; border-radius: 999px;
+  min-height: 46px; padding: 12px 20px; border-radius: 999px;
   color: #fff; cursor: pointer;
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.3);
@@ -209,7 +209,7 @@ const PREVIEW_STYLES = `
 .yume-detail .yd-rating-summary strong {
   font-family: var(--font-display), serif;
   font-size: 26px; font-weight: 700; color: var(--home-plum);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .yume-detail .yd-rating-icon { color: var(--home-gold); fill: var(--home-gold); align-self: center; }
 .yume-detail .yd-rating-mine { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; }

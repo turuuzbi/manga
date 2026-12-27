@@ -47,6 +47,11 @@ const STYLES = `
 .yge.is-wide .yge-covers img:nth-child(1) { right: 150px; transform: rotate(-7deg); }
 .yge.is-wide .yge-covers img:nth-child(2) { right: 72px; transform: rotate(4deg); }
 .yge.is-wide .yge-covers img:nth-child(3) { right: -8px; }
+@media (max-width: 719px) {
+  .yge.is-wide .yge-covers img { width: 98px; }
+  .yge.is-wide .yge-covers img:nth-child(1) { display: none; }
+  .yge.is-wide .yge-covers img:nth-child(2) { right: 78px; transform: rotate(-5deg); }
+}
 @media (min-width: 720px) {
   .yge.is-wide .yge-covers img { width: 134px; }
   .yge.is-wide .yge-covers img:nth-child(1) { right: 196px; }
