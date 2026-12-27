@@ -1,8 +1,10 @@
-import prisma from "@/lib/db";
+import { loadHomeMangas } from "@/lib/catalog-cache";
+import { searchSeries } from "@/lib/search-match";
 
 /**
- * Live search suggestions for the top bar: up to 6 series whose name, author
- * or artist contains the query. Public data only, so it can be cached briefly.
+ * Live search suggestions for the top bar: up to 6 series whose name, author,
+ * artist or genre fits the query, typed in Cyrillic or Latin letters. Public
+ * data only, so it can be cached briefly.
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -13,26 +15,8 @@ export async function GET(request: Request) {
   }
 
   try {
-    const rows = await prisma.manga.findMany({
-      where: {
-        OR: [
-          { mangaName: { contains: query, mode: "insensitive" } },
-          { author: { contains: query, mode: "insensitive" } },
-          { artist: { contains: query, mode: "insensitive" } },
-        ],
-      },
-      orderBy: { viewCount: "desc" },
-      take: 6,
-      select: {
-        id: true,
-        mangaName: true,
-        author: true,
-        status: true,
-        defaultPoster: true,
-        homeCoverImage: true,
-        coverImage: true,
-      },
-    });
+    // The cached catalogue, so typing never queries the database.
+    const rows = searchSeries(await loadHomeMangas(), query).slice(0, 6);
 
     const results = rows.map((row) => ({
       id: row.id,

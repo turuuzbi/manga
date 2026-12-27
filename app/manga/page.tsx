@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowLeft, Moon, Search, X } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/db";
+import { loadHomeMangas } from "@/lib/catalog-cache";
+import { searchSeries } from "@/lib/search-match";
 import { MangaTopNav } from "@/app/_components/MangaTopNav";
 import { CelestialFrame } from "@/app/_components/CelestialFrame";
 import {
@@ -186,16 +188,13 @@ export default async function MangaLibraryPage({
     sort,
   };
 
+  // Same matching as the top bar's suggestions: Cyrillic or Latin letters.
+  const matchIds = query
+    ? searchSeries(await loadHomeMangas(), query).map((manga) => manga.id)
+    : null;
+
   const where: Prisma.MangaWhereInput = {
-    ...(query
-      ? {
-          OR: [
-            { mangaName: { contains: query, mode: "insensitive" as const } },
-            { author: { contains: query, mode: "insensitive" as const } },
-            { artist: { contains: query, mode: "insensitive" as const } },
-          ],
-        }
-      : {}),
+    ...(matchIds ? { id: { in: matchIds } } : {}),
     ...(genre ? { genres: { some: { genre: { is: { name: genre } } } } } : {}),
     ...(activeStatus ? { status: activeStatus } : {}),
   };
