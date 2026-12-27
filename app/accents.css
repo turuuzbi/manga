@@ -12,7 +12,9 @@ html[data-accent="ocean"][data-theme] body :is(.yume-surface, .yume-home) {
   --fill-a: #2b75bd;
   --fill-b: #174a80;
 }
-html[data-accent="ocean"][data-theme] {
+html[data-accent="ocean"][data-theme][data-theme] {
+  --fill-a: #2b75bd;
+  --fill-b: #174a80;
   --manga-brand-a: #2b75bd;
   --manga-brand-b: #174a80;
   --christmas-fill: linear-gradient(135deg, #2b75bd 0%, #174a80 100%);
@@ -30,7 +32,9 @@ html[data-accent="forest"][data-theme] body :is(.yume-surface, .yume-home) {
   --fill-a: #2f855e;
   --fill-b: #184f37;
 }
-html[data-accent="forest"][data-theme] {
+html[data-accent="forest"][data-theme][data-theme] {
+  --fill-a: #2f855e;
+  --fill-b: #184f37;
   --manga-brand-a: #2f855e;
   --manga-brand-b: #184f37;
   --christmas-fill: linear-gradient(135deg, #2f855e 0%, #184f37 100%);
@@ -48,7 +52,9 @@ html[data-accent="violet"][data-theme] body :is(.yume-surface, .yume-home) {
   --fill-a: #7d4fbd;
   --fill-b: #4d2983;
 }
-html[data-accent="violet"][data-theme] {
+html[data-accent="violet"][data-theme][data-theme] {
+  --fill-a: #7d4fbd;
+  --fill-b: #4d2983;
   --manga-brand-a: #7d4fbd;
   --manga-brand-b: #4d2983;
   --christmas-fill: linear-gradient(135deg, #7d4fbd 0%, #4d2983 100%);
@@ -66,7 +72,9 @@ html[data-accent="amber"][data-theme] body :is(.yume-surface, .yume-home) {
   --fill-a: #bf6a17;
   --fill-b: #7d3f05;
 }
-html[data-accent="amber"][data-theme] {
+html[data-accent="amber"][data-theme][data-theme] {
+  --fill-a: #bf6a17;
+  --fill-b: #7d3f05;
   --manga-brand-a: #bf6a17;
   --manga-brand-b: #7d3f05;
   --christmas-fill: linear-gradient(135deg, #bf6a17 0%, #7d3f05 100%);
