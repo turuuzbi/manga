@@ -51,6 +51,8 @@ html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"]) 
     #8f1d2e 100%
   );
   --christmas-on-fill: #ffffff;
+  --fill-a: #c9404f;
+  --fill-b: #8f1d2e;
 
   --background: var(--christmas-cream);
   --foreground: var(--christmas-text);
@@ -212,7 +214,7 @@ html:is([data-theme="christmas"], [data-theme="dark"][data-season="christmas"])[
   }
   /* On phones the holly sits right behind the "Нүүр" back link; a soft cream
      pill keeps the link readable over the art. */
-  html[data-theme="christmas"] :is(.yl-back, .yd-back, .ys-back, .yu-back, .yp-back, .yn-back, .ysub-back) {
+  html[data-theme="christmas"] :is(.yl-back, .ys-back, .yu-back, .yp-back, .yn-back, .ysub-back) {
     display: inline-flex;
     width: fit-content;
     padding: 4px 10px 4px 6px;

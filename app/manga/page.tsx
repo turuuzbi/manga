@@ -61,13 +61,25 @@ const LIBRARY_STYLES = `
 
 .yume-library .yl-filters {
   display: flex; flex-wrap: wrap; gap: 8px;
-  margin-top: 18px;
 }
+.yume-library .yl-group { margin-top: 18px; }
 .yume-library .yl-group-label {
   font-family: var(--font-label), serif;
   font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase;
   color: var(--home-gold);
-  width: 100%; margin-bottom: 2px;
+  display: block; margin-bottom: 10px;
+}
+/* On phones each filter is one row to swipe, so the covers start on the first
+   screen. The folded genres are on /genres, linked beside the label. */
+@media (max-width: 639px) {
+  .yume-library .yl-group > .yl-filters {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    margin-inline: -16px; padding: 2px 16px 12px;
+  }
+  .yume-library .yl-group { margin-top: 12px; }
+  .yume-library .yl-group > .yl-filters::-webkit-scrollbar { display: none; }
+  .yume-library .yl-group .yume-pill { flex: none; }
+  .yume-library .yl-more-genres { display: none; }
 }
 .yume-library .yl-more-genres { width: 100%; }
 .yume-library .yl-more-genres summary { list-style: none; display: inline-block; }
@@ -375,95 +387,101 @@ export default async function MangaLibraryPage({
             {view ? <input type="hidden" name="view" value={view} /> : null}
           </form>
 
-          <div className="motion-ink-up yl-filters">
+          <div className="motion-ink-up yl-group">
             <span className="yl-group-label">Төлөв</span>
-            <Link
-              href={buildHref({ ...keep, status: undefined })}
-              className={`yume-pill${activeStatus === null ? " active" : ""}`}
-            >
-              Бүгд
-            </Link>
-            {STATUS_FILTERS.map((entry) => (
+            <div className="yl-filters">
               <Link
-                key={entry.value}
-                href={buildHref({
-                  ...keep,
-                  status: activeStatus === entry.value ? undefined : entry.value,
-                })}
-                className={`yume-pill${activeStatus === entry.value ? " active" : ""}`}
+                href={buildHref({ ...keep, status: undefined })}
+                className={`yume-pill${activeStatus === null ? " active" : ""}`}
               >
-                {entry.label}
+                Бүгд
               </Link>
-            ))}
+              {STATUS_FILTERS.map((entry) => (
+                <Link
+                  key={entry.value}
+                  href={buildHref({
+                    ...keep,
+                    status: activeStatus === entry.value ? undefined : entry.value,
+                  })}
+                  className={`yume-pill${activeStatus === entry.value ? " active" : ""}`}
+                >
+                  {entry.label}
+                </Link>
+              ))}
+            </div>
           </div>
 
-          <div className="motion-ink-up yl-filters">
+          <div className="motion-ink-up yl-group">
             <span className="yl-group-label">Урт</span>
-            <Link
-              href={buildHref({ ...keep, length: undefined })}
-              className={`yume-pill${activeLength ? "" : " active"}`}
-            >
-              Бүгд
-            </Link>
-            {LENGTH_FILTERS.map((entry) => (
+            <div className="yl-filters">
               <Link
-                key={entry.value}
-                href={buildHref({
-                  ...keep,
-                  length: activeLength?.value === entry.value ? undefined : entry.value,
-                })}
-                className={`yume-pill${activeLength?.value === entry.value ? " active" : ""}`}
+                href={buildHref({ ...keep, length: undefined })}
+                className={`yume-pill${activeLength ? "" : " active"}`}
               >
-                {entry.label}
+                Бүгд
               </Link>
-            ))}
+              {LENGTH_FILTERS.map((entry) => (
+                <Link
+                  key={entry.value}
+                  href={buildHref({
+                    ...keep,
+                    length: activeLength?.value === entry.value ? undefined : entry.value,
+                  })}
+                  className={`yume-pill${activeLength?.value === entry.value ? " active" : ""}`}
+                >
+                  {entry.label}
+                </Link>
+              ))}
+            </div>
           </div>
 
-          <div className="motion-ink-up yl-filters mb-8">
+          <div className="motion-ink-up yl-group mb-8">
             <span className="yl-group-label">
               Төрөл
               <Link href="/genres" className="yl-genres-link">
                 Зургаар үзэх <ChevronRight size={14} />
               </Link>
             </span>
-            <Link
-              href={buildHref({ ...keep, genre: undefined })}
-              className={`yume-pill${genre ? "" : " active"}`}
-            >
-              Бүгд
-            </Link>
-            {shownGenres.map((entry) => (
+            <div className="yl-filters">
               <Link
-                key={entry.name}
-                href={buildHref({
-                  ...keep,
-                  genre: genre === entry.name ? undefined : entry.name,
-                })}
-                title={`${entry._count.mangas} манга`}
-                className={`yume-pill${genre === entry.name ? " active" : ""}`}
+                href={buildHref({ ...keep, genre: undefined })}
+                className={`yume-pill${genre ? "" : " active"}`}
               >
-                {entry.name}
+                Бүгд
               </Link>
-            ))}
-            {foldedGenres.length > 0 ? (
-              <details className="yl-more-genres">
-                <summary className="yume-pill">
-                  Бусад төрөл (+{foldedGenres.length})
-                </summary>
-                <div className="yl-filters" style={{ marginTop: 8 }}>
-                  {foldedGenres.map((entry) => (
-                    <Link
-                      key={entry.name}
-                      href={buildHref({ ...keep, genre: entry.name })}
-                      title={`${entry._count.mangas} манга`}
-                      className="yume-pill"
-                    >
-                      {entry.name}
-                    </Link>
-                  ))}
-                </div>
-              </details>
-            ) : null}
+              {shownGenres.map((entry) => (
+                <Link
+                  key={entry.name}
+                  href={buildHref({
+                    ...keep,
+                    genre: genre === entry.name ? undefined : entry.name,
+                  })}
+                  title={`${entry._count.mangas} манга`}
+                  className={`yume-pill${genre === entry.name ? " active" : ""}`}
+                >
+                  {entry.name}
+                </Link>
+              ))}
+              {foldedGenres.length > 0 ? (
+                <details className="yl-more-genres">
+                  <summary className="yume-pill">
+                    Бусад төрөл (+{foldedGenres.length})
+                  </summary>
+                  <div className="yl-filters" style={{ marginTop: 8 }}>
+                    {foldedGenres.map((entry) => (
+                      <Link
+                        key={entry.name}
+                        href={buildHref({ ...keep, genre: entry.name })}
+                        title={`${entry._count.mangas} манга`}
+                        className="yume-pill"
+                      >
+                        {entry.name}
+                      </Link>
+                    ))}
+                  </div>
+                </details>
+              ) : null}
+            </div>
           </div>
 
           {query || genre || activeStatus || activeLength ? (
