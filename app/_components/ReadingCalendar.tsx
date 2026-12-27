@@ -6,7 +6,7 @@ export const READING_CALENDAR_STYLES = `
 .yrh-title { font-size: 15px; font-weight: 700; color: var(--home-plum); }
 .yrh-note { font-size: 13px; color: var(--home-plum-soft); }
 /* Newest weeks sit on the right; on a phone the older ones scroll off left. */
-.yrh-scroll { display: flex; flex-direction: row-reverse; justify-content: flex-end; margin-top: 12px; padding-bottom: 6px; overflow-x: auto; scrollbar-width: thin; }
+.yrh-scroll { display: flex; flex-direction: row-reverse; margin-top: 12px; padding-bottom: 6px; overflow-x: auto; scrollbar-width: thin; }
 .yrh-grid { display: grid; grid-template-columns: repeat(var(--weeks), minmax(20px, 1fr)); gap: 4px; flex: 1 0 auto; min-width: 100%; }
 .yrh-week { display: grid; grid-template-rows: 18px repeat(7, auto); gap: 4px; }
 .yrh-month { height: 18px; font-size: 12px; line-height: 1; white-space: nowrap; overflow: visible; color: var(--home-plum-soft); }
