@@ -301,6 +301,9 @@ export const YUME_CARD_STYLES = `
   border-color: transparent; color: #fff;
   box-shadow: 0 8px 18px -8px var(--home-rose-deep);
 }
+/* The dark theme fills the chip with a pale pink; white on it was unreadable.
+   (The Christmas skin sets its own pair.) */
+html[data-theme="dark"]:not([data-season="christmas"]) .yume-pill.active { color: #2a1530; }
 `;
 
 export function MangaPosterCard({
