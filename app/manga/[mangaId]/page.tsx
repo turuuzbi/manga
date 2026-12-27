@@ -180,7 +180,7 @@ const PREVIEW_STYLES = `
   display: inline-flex; align-items: center; gap: 8px;
   font-family: var(--font-label), serif;
   font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
-  padding: 12px 20px; border-radius: 999px;
+  min-height: 46px; padding: 12px 20px; border-radius: 999px;
   color: #fff; cursor: pointer;
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.3);

@@ -22,6 +22,7 @@ const STYLES = `
 .yny-clock { display: flex; gap: 16px; }
 .yny-clock span { display: grid; justify-items: center; min-width: 40px; font-size: 12.5px; color: rgba(247, 241, 228, 0.78); }
 .yny-clock b { font-size: 27px; line-height: 1.1; font-weight: 800; color: #f0c66f; font-variant-numeric: tabular-nums lining-nums; }
+@media (max-width: 767px) { .yny { margin-top: 14px; } }
 @media (max-width: 520px) { .yny-clock { width: 100%; justify-content: space-between; } }
 `;
 

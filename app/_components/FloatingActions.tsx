@@ -23,7 +23,7 @@ const FLOATING_STYLES = `
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid color-mix(in srgb, var(--home-gold, #c8a24c) 55%, transparent);
   color: #fff;
-  background: linear-gradient(135deg, var(--home-rose, #d9587a), var(--home-rose-deep, #b93d61));
+  background: linear-gradient(135deg, var(--fill-a, var(--home-rose, #d9587a)), var(--fill-b, var(--home-rose-deep, #b93d61)));
   box-shadow: 0 14px 30px -12px rgba(80, 20, 40, 0.6);
   cursor: pointer;
   transition: transform 0.25s ease, opacity 0.25s ease, visibility 0.25s;
